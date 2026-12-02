@@ -4,18 +4,22 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import pg from 'pg';
 import { buildApp } from '../src/app.ts';
-import { loadConfig } from '../src/config.ts';
+import type { AddressInfo } from 'node:net';
+import { loadConfig, type Config } from '../src/config.ts';
 import { createPool, migrate, type Db } from '../src/db/pool.ts';
 
 export interface TestEnv {
   app: Awaited<ReturnType<typeof buildApp>>['app'];
   db: Db;
+  /** http://127.0.0.1:<port> of the listening API. */
+  baseUrl: string;
   stop: () => Promise<void>;
 }
 
-/** Starts a throwaway Postgres + the API (no network listener; uses app.inject). */
-export async function startTestEnv(port = 5499): Promise<TestEnv> {
+/** Starts a throwaway Postgres + the API on a random local port. */
+export async function startTestEnv(port = 5499, overrides: Partial<Config> = {}): Promise<TestEnv> {
   const dir = mkdtempSync(join(tmpdir(), 'melodio-pg-'));
+  const filesDir = mkdtempSync(join(tmpdir(), 'melodio-files-'));
   const pgServer = new EmbeddedPostgres({
     databaseDir: dir,
     user: 'test',
@@ -33,19 +37,25 @@ export async function startTestEnv(port = 5499): Promise<TestEnv> {
   const config = loadConfig({
     jwtSecret: 'test-secret-test-secret-test-secret',
     databaseUrl: `postgres://test:test@localhost:${port}/melodio_test`,
+    filesDir: join(filesDir, 'files'),
+    ...overrides,
   });
   const db = createPool(config.databaseUrl);
   await migrate(db);
   const { app } = await buildApp({ db, config, logger: false });
+  await app.listen({ port: 0, host: '127.0.0.1' });
+  const address = app.server.address() as AddressInfo;
 
   return {
     app,
     db,
+    baseUrl: `http://127.0.0.1:${address.port}`,
     stop: async () => {
       await app.close();
       await db.end();
       await pgServer.stop();
       rmSync(dir, { recursive: true, force: true });
+      rmSync(filesDir, { recursive: true, force: true });
     },
   };
 }

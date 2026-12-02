@@ -22,6 +22,17 @@ export interface Config {
   corsOrigins: string[];
   accessTokenTtlSeconds: number;
   refreshTokenTtlDays: number;
+  /** Base URL used in file links; when empty it is taken from the request host. */
+  publicUrl: string;
+  filesDir: string;
+  maxUploadBytes: number;
+  stripe: {
+    liveSecretKey: string;
+    testSecretKey: string;
+    /** Stripe Connect calls (accounts, links, checkout) use the test key unless 'live'. */
+    connectMode: 'test' | 'live';
+    apiBase: string;
+  };
 }
 
 export function loadConfig(overrides: Partial<Config> = {}): Config {
@@ -36,6 +47,15 @@ export function loadConfig(overrides: Partial<Config> = {}): Config {
       .filter(Boolean),
     accessTokenTtlSeconds: 60 * 60,
     refreshTokenTtlDays: 30,
+    publicUrl: (process.env.PUBLIC_URL ?? '').replace(/\/+$/, ''),
+    filesDir: process.env.FILES_DIR ?? './data/files',
+    maxUploadBytes: Number(process.env.MAX_UPLOAD_MB ?? 200) * 1024 * 1024,
+    stripe: {
+      liveSecretKey: process.env.STRIPE_SECRET_KEY ?? '',
+      testSecretKey: process.env.STRIPE_TEST_SECRET_KEY ?? '',
+      connectMode: process.env.STRIPE_CONNECT_MODE === 'live' ? 'live' : 'test',
+      apiBase: process.env.STRIPE_API_BASE ?? 'https://api.stripe.com',
+    },
     ...overrides,
   };
   if (!config.jwtSecret || config.jwtSecret === 'change-me') {

@@ -8,6 +8,9 @@ import { verifyAccessToken, type AuthUser } from './auth/tokens.ts';
 import type { PasswordVerifiers } from './auth/passwords.ts';
 import { registerAuthRoutes } from './routes/auth.ts';
 import { registerDocRoutes } from './routes/docs.ts';
+import { registerFileRoutes } from './routes/files.ts';
+import { registerRealtimeRoutes } from './routes/realtime.ts';
+import { registerStripeRoutes } from './routes/stripe.ts';
 
 declare module 'fastify' {
   interface FastifyRequest {
@@ -62,6 +65,9 @@ export async function buildApp({ db, config, verifiers = {}, logger = true }: Ap
 
   registerAuthRoutes(app, { db, config, store, verifiers });
   registerDocRoutes(app, store);
+  await registerFileRoutes(app, { db, config });
+  await registerRealtimeRoutes(app, { store, config });
+  registerStripeRoutes(app, { config });
 
   return { app, store };
 }

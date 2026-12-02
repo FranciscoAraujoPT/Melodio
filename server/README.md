@@ -65,3 +65,45 @@ Query operators: `== != < <= > >= array-contains array-contains-any in not-in`.
 A bare sub-collection name (`"Artist"`) queries across all users.
 
 Access rules live in `src/rules.ts`; table layout in `src/db/migrations/`.
+
+### Files (replaces Firebase Storage)
+
+| Method | Path | Meaning |
+| --- | --- | --- |
+| PUT | `/v1/files/{path}` | upload raw bytes (set `Content-Type`) → `{path, url, size, contentType}` |
+| GET | `/v1/files/{path}` | public download, supports `Range` (video streaming) |
+| DELETE | `/v1/files/{path}` | owner only |
+
+`users/{uid}/...` can only be written by that user; other paths (`thumbnails/`, `pdf_previews/`)
+belong to whoever uploaded first. Files are stored under `FILES_DIR` (default `data/files`),
+max size `MAX_UPLOAD_MB` (default 200). Links use `PUBLIC_URL`, or the request host when empty.
+
+### Realtime (replaces Firestore snapshots)
+
+WebSocket at `/v1/listen`, JSON messages:
+
+```jsonc
+// client -> server
+{"type": "auth", "token": "<accessToken>"}          // or an Authorization header
+{"type": "subscribe", "id": "s1", "doc": "Post/abc"}
+{"type": "subscribe", "id": "s2", "query": { /* same body as POST /v1/query */ }}
+{"type": "unsubscribe", "id": "s1"}
+// server -> client
+{"type": "ready", "uid": "..."}
+{"type": "snapshot", "id": "s1", "exists": true, "doc": {...}}
+{"type": "snapshot", "id": "s2", "docs": [...]}
+{"type": "error", "id": "s1", "error": {"code": "...", "message": "..."}}
+```
+
+A snapshot is sent when subscribing and every time the result changes. Access rules apply.
+
+### Stripe (replaces the Firebase Functions)
+
+| Method | Path | Body |
+| --- | --- | --- |
+| POST | `/v1/stripe/payment-sheet` | `{amount, currency, email?, name?, description?, live?}` → `{success, paymentId, paymentIntent, ephemeralKey, customer}` |
+| POST | `/v1/stripe/call` | `{callName, variables}` → `{statusCode, headers, body}` |
+
+`callName`: `AccountCall`, `CreateAccountLinkCall`, `RetriveAccountInformationCall`, `SessionsCall`.
+Keys come from `STRIPE_SECRET_KEY` / `STRIPE_TEST_SECRET_KEY`; Connect calls use the test key
+unless `STRIPE_CONNECT_MODE=live`.
