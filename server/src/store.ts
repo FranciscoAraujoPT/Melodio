@@ -148,23 +148,7 @@ export class Store {
       const ctx = this.ruleContext(auth, c);
       if (!(await rules[loc.collection.name].write(ctx, loc, before, after))) throw forbidden();
 
-      const columns = dataToColumns(loc.collection, after);
-      if (loc.collection.parent) columns.parent_id = loc.parentId;
-      columns.id = loc.id;
-      const names = Object.keys(columns);
-      const pk = loc.collection.parent ? ['parent_id', 'id'] : ['id'];
-      const updates = names
-        .filter((n) => !pk.includes(n))
-        .map((n) => `${q(n)} = EXCLUDED.${q(n)}`)
-        .concat('_updated_at = now()');
-      const { rows } = await c.query(
-        `INSERT INTO ${q(loc.collection.table)} (${names.map(q).join(', ')})
-         VALUES (${names.map((_, i) => `$${i + 1}`).join(', ')})
-         ON CONFLICT (${pk.map(q).join(', ')}) DO UPDATE SET ${updates.join(', ')}
-         RETURNING *`,
-        Object.values(columns),
-      );
-      return this.toDoc(loc.collection, rows[0]);
+      return this.toDoc(loc.collection, await upsertRow(c, loc, after));
     });
     this.emit(loc, doc);
     return doc;
@@ -249,6 +233,37 @@ export class Store {
     const loc = parseDocPath(doc.path);
     return rules[loc.collection.name].read(this.ruleContext(auth), loc, doc.data);
   }
+}
+
+/**
+ * Inserts or replaces a document row (no access rules). Optional `times`
+ * keep the original create/update times (used by the Firebase import).
+ */
+export async function upsertRow(
+  c: Queryable,
+  loc: DocLocation,
+  data: Data,
+  times?: { createTime?: Date; updateTime?: Date },
+): Promise<Record<string, unknown>> {
+  const columns = dataToColumns(loc.collection, data);
+  if (loc.collection.parent) columns.parent_id = loc.parentId;
+  columns.id = loc.id;
+  if (times?.createTime) columns._created_at = times.createTime;
+  if (times?.updateTime) columns._updated_at = times.updateTime;
+  const names = Object.keys(columns);
+  const pk = loc.collection.parent ? ['parent_id', 'id'] : ['id'];
+  const updates = names
+    .filter((n) => !pk.includes(n) && n !== '_created_at')
+    .map((n) => `${q(n)} = EXCLUDED.${q(n)}`);
+  if (!times?.updateTime) updates.push('_updated_at = now()');
+  const { rows } = await c.query(
+    `INSERT INTO ${q(loc.collection.table)} (${names.map(q).join(', ')})
+     VALUES (${names.map((_, i) => `$${i + 1}`).join(', ')})
+     ON CONFLICT (${pk.map(q).join(', ')}) DO UPDATE SET ${updates.join(', ')}
+     RETURNING *`,
+    Object.values(columns),
+  );
+  return rows[0];
 }
 
 // ------------------------------------------------------------ query building

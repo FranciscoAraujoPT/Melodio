@@ -107,3 +107,42 @@ A snapshot is sent when subscribing and every time the result changes. Access ru
 `callName`: `AccountCall`, `CreateAccountLinkCall`, `RetriveAccountInformationCall`, `SessionsCall`.
 Keys come from `STRIPE_SECRET_KEY` / `STRIPE_TEST_SECRET_KEY`; Connect calls use the test key
 unless `STRIPE_CONNECT_MODE=live`.
+
+## Migrating the data from Firebase
+
+`npm run migrate:firebase` copies the Firebase project into this server: Auth users,
+every Firestore collection of the schema and all Storage files. It only reads from
+Firebase, and it is safe to run again (everything is an upsert; a user who already
+changed their password here keeps it).
+
+1. **Service account key.** Firebase console → Project settings → Service accounts →
+   *Generate new private key*. Save it as `server/firebase-key.json` (git-ignored).
+   It gives full access to the project: delete it and revoke it in the console
+   when the migration is done.
+2. **Password hash parameters** (so users keep their passwords). Firebase console →
+   Authentication → Users → ⋮ menu above the list → *Password hash parameters*.
+   Paste the whole `hash_config { ... }` block into `server/hash-config.txt` (git-ignored).
+3. Start Postgres (`npm run db`) and decide the address the app will use for files,
+   e.g. `http://192.168.1.10:8080`. It is written into the migrated links
+   (`--public-url`, default `PUBLIC_URL` from `.env` or `http://localhost:8080`).
+4. Dry run first. It reads everything and prints what would be imported,
+   without writing:
+
+   ```powershell
+   npm run migrate:firebase -- --service-account firebase-key.json --hash-config hash-config.txt --public-url http://192.168.1.10:8080 --dry-run
+   ```
+
+5. Run it for real (same command without `--dry-run`). A full report is saved to
+   `migration-report.json` (git-ignored; it contains emails).
+
+Notes:
+
+- Users imported with a password sign in as before; their hash is converted to this
+  server's scrypt on the first login. Accounts without a password (Google sign-in)
+  or without an email are reported; the former must use password reset.
+- Firebase Storage links inside documents are rewritten to `/v1/files/...`. Files no
+  user document points to are owned by `__migrated__` and can't be deleted from the app.
+- Values that don't fit a typed column are kept as `<field>__invalid` and listed in the
+  report. Collections that are not in the schema are listed and skipped.
+- `--bucket` overrides the bucket (default `<project-id>.firebasestorage.app`);
+  `--skip-files` imports only users and documents.

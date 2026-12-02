@@ -1,3 +1,8 @@
 node_modules/
 .env
 data/
+# Firebase migration: credentials and report (contains emails)
+firebase-key*.json
+*service-account*.json
+hash-config*.txt
+migration-report.json

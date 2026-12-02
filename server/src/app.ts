@@ -6,6 +6,7 @@ import { HttpError } from './errors.ts';
 import { Store } from './store.ts';
 import { verifyAccessToken, type AuthUser } from './auth/tokens.ts';
 import type { PasswordVerifiers } from './auth/passwords.ts';
+import { verifyFirebaseScrypt } from './auth/firebase-scrypt.ts';
 import { registerAuthRoutes } from './routes/auth.ts';
 import { registerDocRoutes } from './routes/docs.ts';
 import { registerFileRoutes } from './routes/files.ts';
@@ -25,7 +26,13 @@ export interface AppDeps {
   logger?: boolean;
 }
 
-export async function buildApp({ db, config, verifiers = {}, logger = true }: AppDeps) {
+export async function buildApp({
+  db,
+  config,
+  // Hashes imported from Firebase Auth (see src/migration).
+  verifiers = { firebaseScrypt: verifyFirebaseScrypt },
+  logger = true,
+}: AppDeps) {
   const app: FastifyInstance = Fastify({ logger, bodyLimit: 5 * 1024 * 1024 });
   const store = new Store(db);
 
