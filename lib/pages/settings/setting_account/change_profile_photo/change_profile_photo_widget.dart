@@ -167,10 +167,10 @@ class _ChangeProfilePhotoWidgetState extends State<ChangeProfilePhotoWidget>
                         ),
                         FFButtonWidget(
                           onPressed: () async {
-                            if (currentUserPhoto != null &&
-                                currentUserPhoto != '') {
-                              await deleteFileByUrl(currentUserPhoto);
-                            }
+                            // The old photo is only removed once the new one
+                            // is saved (it used to be deleted up front, so
+                            // cancelling or a failed upload lost the photo).
+                            final oldPhoto = currentUserPhoto;
                             final selectedMedia =
                                 await selectMediaWithSourceBottomSheet(
                               context: context,
@@ -222,12 +222,21 @@ class _ChangeProfilePhotoWidgetState extends State<ChangeProfilePhotoWidget>
                                 safeSetState(() {});
                                 return;
                               }
+                            } else {
+                              // Nothing picked: keep the current photo.
+                              return;
                             }
 
+                            final newPhoto =
+                                _model.uploadedFileUrl_newProfilePhoto;
+                            if (newPhoto.isEmpty) return;
                             await currentUserReference!
                                 .update(createUserRecordData(
-                              photoUrl: _model.uploadedFileUrl_newProfilePhoto,
+                              photoUrl: newPhoto,
                             ));
+                            if (oldPhoto.isNotEmpty && oldPhoto != newPhoto) {
+                              await deleteFileByUrl(oldPhoto);
+                            }
                           },
                           text: 'Carregar foto',
                           options: FFButtonOptions(

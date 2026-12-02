@@ -828,16 +828,15 @@ class _CreatePostWidgetState extends State<CreatePostWidget>
                                                                     .toList()
                                                                     .firstOrNull ==
                                                                 null) {
-                                                              _model.addToMusicStylesList(_model
-                                                                  .musicStylesList
-                                                                  .where((e) =>
-                                                                      e.name ==
-                                                                      _model
-                                                                          .simpleSearchResults1
-                                                                          .firstOrNull
-                                                                          ?.name)
-                                                                  .toList()
-                                                                  .firstOrNull!);
+                                                              // Add the style that was searched for
+                                                              // (it used to look it up in the very
+                                                              // list it was missing from and crash).
+                                                              final found = _model
+                                                                  .simpleSearchResults1
+                                                                  .firstOrNull;
+                                                              if (found != null) {
+                                                                _model.addToMusicStylesList(found);
+                                                              }
                                                               safeSetState(
                                                                   () {});
                                                               safeSetState(() {
@@ -1373,8 +1372,11 @@ class _CreatePostWidgetState extends State<CreatePostWidget>
                                                                       .toList();
                                                               ;
                                                             });
+                                                            // Instruments go to the instruments
+                                                            // list (this used to check and add to
+                                                            // the music styles list and crash).
                                                             if (_model
-                                                                    .musicStylesList
+                                                                    .instrumentsList
                                                                     .where((e) =>
                                                                         e.name ==
                                                                         _model
@@ -1384,16 +1386,12 @@ class _CreatePostWidgetState extends State<CreatePostWidget>
                                                                     .toList()
                                                                     .firstOrNull ==
                                                                 null) {
-                                                              _model.addToMusicStylesList(_model
-                                                                  .musicStylesList
-                                                                  .where((e) =>
-                                                                      e.name ==
-                                                                      _model
-                                                                          .simpleSearchResults2
-                                                                          .firstOrNull
-                                                                          ?.name)
-                                                                  .toList()
-                                                                  .firstOrNull!);
+                                                              final found = _model
+                                                                  .simpleSearchResults2
+                                                                  .firstOrNull;
+                                                              if (found != null) {
+                                                                _model.addToInstrumentsList(found);
+                                                              }
                                                               safeSetState(
                                                                   () {});
                                                               safeSetState(() {
