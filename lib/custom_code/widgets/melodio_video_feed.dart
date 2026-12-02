@@ -12,7 +12,7 @@ import 'package:flutter/material.dart' hide RepeatMode;
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
 import 'dart:math';
-import 'package:cloud_firestore/cloud_firestore.dart';
+import '/backend/api/firestore.dart';
 import 'video_feed.dart';
 
 class MelodioVideoFeed extends StatelessWidget {
@@ -69,13 +69,17 @@ class MelodioVideoFeed extends StatelessWidget {
     final locData = data['location'] as Map<String, dynamic>?;
     if (locData == null) return null;
 
-    final latlngData = locData['latlng'] as Map<String, dynamic>?;
-    if (latlngData == null) return null;
-
-    return LatLng(
-      (latlngData['lat'] as num).toDouble(),
-      (latlngData['lng'] as num).toDouble(),
-    );
+    final latlngData = locData['latlng'];
+    if (latlngData is GeoPoint) {
+      return LatLng(latlngData.latitude, latlngData.longitude);
+    }
+    if (latlngData is Map) {
+      return LatLng(
+        (latlngData['lat'] as num).toDouble(),
+        (latlngData['lng'] as num).toDouble(),
+      );
+    }
+    return null;
   }
 
   // Load posts with filters

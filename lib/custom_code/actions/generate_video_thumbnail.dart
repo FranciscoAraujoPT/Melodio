@@ -12,7 +12,7 @@ import 'package:flutter/material.dart' hide RepeatMode;
 
 import 'dart:typed_data';
 import 'package:video_thumbnail/video_thumbnail.dart';
-import 'package:firebase_storage/firebase_storage.dart';
+import '/backend/storage/storage.dart';
 import 'package:uuid/uuid.dart';
 
 Future<String?> generateVideoThumbnail(String videoPath) async {
@@ -30,13 +30,8 @@ Future<String?> generateVideoThumbnail(String videoPath) async {
     // Create unique file name
     final fileName = "thumbnails/${const Uuid().v4()}.png";
 
-    // Upload to Firebase Storage
-    final ref = FirebaseStorage.instance.ref().child(fileName);
-    await ref.putData(bytes, SettableMetadata(contentType: 'image/png'));
-
-    // Get public download URL
-    final downloadUrl = await ref.getDownloadURL();
-    return downloadUrl;
+    // Upload and return the public URL
+    return await uploadData(fileName, bytes, contentType: 'image/png');
   } catch (e) {
     print("Error generating or uploading thumbnail: $e");
     return null;

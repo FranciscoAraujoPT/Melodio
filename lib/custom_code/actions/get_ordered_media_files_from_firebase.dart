@@ -12,7 +12,7 @@ import 'package:flutter/material.dart' hide RepeatMode;
 
 import 'dart:typed_data';
 import 'package:http/http.dart' as http;
-import 'package:cloud_firestore/cloud_firestore.dart';
+import '/backend/api/firestore.dart';
 
 Future<List<FFUploadedFile>> getOrderedMediaFilesFromFirebase(
     DocumentReference post) async {

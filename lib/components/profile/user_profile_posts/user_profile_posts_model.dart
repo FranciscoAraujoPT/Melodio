@@ -1,4 +1,4 @@
-import '/auth/firebase_auth/auth_util.dart';
+import '/auth/api_auth/auth_util.dart';
 import '/backend/backend.dart';
 import '/components/empty_states/empty_state_no_posts/empty_state_no_posts_widget.dart';
 import '/components/post/user_post_view_list/user_post_view_list_widget.dart';
@@ -8,7 +8,7 @@ import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
 import 'dart:ui';
 import '/flutter_flow/custom_functions.dart' as functions;
-import 'package:cloud_firestore/cloud_firestore.dart' hide Type;
+import '/backend/api/firestore.dart';
 import 'user_profile_posts_widget.dart' show UserProfilePostsWidget;
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';

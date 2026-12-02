@@ -9,10 +9,10 @@ import 'lat_lng.dart';
 import 'place.dart';
 import 'uploaded_file.dart';
 import '/backend/backend.dart';
-import 'package:cloud_firestore/cloud_firestore.dart' hide Type;
+import '/backend/api/firestore.dart';
 import '/backend/schema/structs/index.dart';
 import '/backend/schema/enums/enums.dart';
-import '/auth/firebase_auth/auth_util.dart';
+import '/auth/api_auth/auth_util.dart';
 
 String? getFirstMediaThumbnail(MediaStruct media) {
   /// --- IMAGES ---

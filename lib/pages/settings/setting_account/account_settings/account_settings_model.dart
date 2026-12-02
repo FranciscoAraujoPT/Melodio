@@ -1,4 +1,4 @@
-import '/auth/firebase_auth/auth_util.dart';
+import '/auth/api_auth/auth_util.dart';
 import '/backend/api_requests/api_calls.dart';
 import '/backend/backend.dart';
 import '/components/settings/delete_account/delete_account_widget.dart';
@@ -12,7 +12,7 @@ import 'dart:math';
 import 'dart:ui';
 import '/index.dart';
 import 'account_settings_widget.dart' show AccountSettingsWidget;
-import 'package:cloud_firestore/cloud_firestore.dart' hide Type;
+import '/backend/api/firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_animate/flutter_animate.dart';

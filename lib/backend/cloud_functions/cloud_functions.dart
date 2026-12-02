@@ -1,47 +1,41 @@
-import 'package:cloud_functions/cloud_functions.dart';
+import '/backend/api/api_client.dart';
 
-/// The 70s default matches the Firebase Functions SDK's built-in default
-/// and is fine for chat / image-gen / STT / TTS. Long-running callers
-/// (video gen — Veo can take 60-200s) pass an explicit [timeout] derived
-/// from the agent's `deploymentSettings.timeoutSeconds`; see
-/// `effectiveAgentTimeoutSeconds` for the per-kind fallbacks (60s for
-/// chat/image/STT/TTS, 540s for video gen).
+/// Server-side calls that used to be Firebase Cloud Functions, now endpoints
+/// of the Melodio API:
+///   Stripe                  -> POST /v1/stripe/call
+///   initStripePayment       -> POST /v1/stripe/payment-sheet (live keys)
+///   initStripeTestPayment   -> POST /v1/stripe/payment-sheet (test keys)
 ///
-/// A failed call returns an empty map, unless [throwErrors] is set: then
-/// its error is thrown to the caller after it is printed.
+/// A failed call returns the error body when there is one (e.g.
+/// {success: false, error: ...}) or an empty map, unless [throwErrors] is set.
 Future<Map<String, dynamic>> makeCloudCall(
   String callName,
   Map<String, dynamic> input, {
   Duration? timeout,
   bool throwErrors = false,
 }) async {
+  final (String path, Map<String, dynamic> body) = switch (callName) {
+    'Stripe' => ('/v1/stripe/call', input),
+    'initStripePayment' => ('/v1/stripe/payment-sheet', {...input, 'live': true}),
+    'initStripeTestPayment' => ('/v1/stripe/payment-sheet', {...input, 'live': false}),
+    _ => throw ArgumentError('Unknown server call "$callName"'),
+  };
   try {
-    final response = await FirebaseFunctions.instance
-        .httpsCallable(
-          callName,
-          options: HttpsCallableOptions(
-            timeout: timeout ?? const Duration(seconds: 70),
-          ),
-        )
-        .call(input);
-    return response.data is Map
-        ? Map<String, dynamic>.from(response.data as Map)
-        : {};
-  } on FirebaseFunctionsException catch (e) {
-    print(
-      'Cloud call error!\n ${callName}'
-      'Code: ${e.code}\n'
-      'Details: ${e.details}\n'
-      'Message: ${e.message}',
-    );
-    if (throwErrors) {
-      rethrow;
+    final response = await ApiClient.instance
+        .request('POST', path, body: body)
+        .timeout(timeout ?? const Duration(seconds: 70));
+    return response is Map ? Map<String, dynamic>.from(response) : {};
+  } on ApiException catch (e) {
+    print('Server call error! $callName\nCode: ${e.code}\nMessage: ${e.message}');
+    if (throwErrors) rethrow;
+    if (e.body is Map) {
+      final body = Map<String, dynamic>.from(e.body as Map);
+      if (body.containsKey('success')) return body;
+      return {'success': false, 'error': e.message};
     }
   } catch (e) {
-    print('Cloud call error:${callName} $e');
-    if (throwErrors) {
-      rethrow;
-    }
+    print('Server call error: $callName $e');
+    if (throwErrors) rethrow;
   }
   return {};
 }

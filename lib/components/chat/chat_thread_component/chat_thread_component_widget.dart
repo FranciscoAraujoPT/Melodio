@@ -1,4 +1,4 @@
-import '/auth/firebase_auth/auth_util.dart';
+import '/auth/api_auth/auth_util.dart';
 import '/backend/backend.dart';
 import '/backend/schema/structs/index.dart';
 import '/components/chat/chat_annex_item/chat_annex_item_widget.dart';
@@ -12,10 +12,10 @@ import '/flutter_flow/flutter_flow_video_player.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
 import 'dart:ui';
 import '/custom_code/actions/index.dart' as actions;
-import 'package:cloud_firestore/cloud_firestore.dart' hide Type;
+import '/backend/api/firestore.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:collection/collection.dart';
-import 'package:firebase_storage/firebase_storage.dart';
+import '/backend/storage/storage.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -260,10 +260,11 @@ class _ChatThreadComponentWidgetState extends State<ChatThreadComponentWidget> {
                                         size: 24.0,
                                       ),
                                       onPressed: () async {
-                                        await FirebaseStorage.instance
-                                            .refFromURL(_model
-                                                .imagesUploaded.firstOrNull!)
-                                            .delete();
+                                        final uploaded =
+                                            _model.imagesUploaded.firstOrNull;
+                                        if (uploaded != null) {
+                                          await deleteFileByUrl(uploaded);
+                                        }
                                         _model.imagesUploaded = [];
                                         safeSetState(() {});
                                       },

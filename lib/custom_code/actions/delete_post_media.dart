@@ -13,16 +13,13 @@ import 'package:flutter/material.dart' hide RepeatMode;
 // Set your action name, define your arguments and return parameter,
 // and then add the boilerplate code using the green button on the right!
 
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_storage/firebase_storage.dart';
+import '/backend/storage/storage.dart';
 
-/// Deletes all media files of a post from Firebase Storage.
-/// Reads the post document, finds media URLs inside `images`, `videos`, `sounds`
-/// and attempts to delete them from Storage.
+/// Deletes all media files of a post from file storage.
+/// Reads the post document, finds media URLs inside `mediaContent`
+/// (`images`, `videos`, `sounds`) and attempts to delete them.
 /// Ignores missing/invalid files.
 Future<void> deletePostMedia(DocumentReference post) async {
-  final storage = FirebaseStorage.instance;
-
   try {
     final snapshot = await post.get();
     if (!snapshot.exists) {
@@ -30,7 +27,11 @@ Future<void> deletePostMedia(DocumentReference post) async {
       return;
     }
 
-    final data = snapshot.data() as Map<String, dynamic>? ?? {};
+    final doc = snapshot.data() as Map<String, dynamic>? ?? {};
+    // Media lives under 'mediaContent' (older documents may have it at the top level).
+    final data = doc['mediaContent'] is Map
+        ? Map<String, dynamic>.from(doc['mediaContent'] as Map)
+        : doc;
 
     // --- Delete Images ---
     final List<dynamic>? images = data['images'] as List<dynamic>?;
@@ -39,7 +40,7 @@ Future<void> deletePostMedia(DocumentReference post) async {
         final imageUrl = image['imageUrl'] as String?;
         if (imageUrl != null && imageUrl.isNotEmpty) {
           try {
-            await storage.refFromURL(imageUrl).delete();
+            if (!await deleteFileByUrl(imageUrl)) throw 'not deleted';
           } catch (e) {
             print('Failed to delete image $imageUrl: $e');
           }
@@ -54,7 +55,7 @@ Future<void> deletePostMedia(DocumentReference post) async {
         final videoUrl = video['videoUrl'] as String?;
         if (videoUrl != null && videoUrl.isNotEmpty) {
           try {
-            await storage.refFromURL(videoUrl).delete();
+            if (!await deleteFileByUrl(videoUrl)) throw 'not deleted';
           } catch (e) {
             print('Failed to delete video $videoUrl: $e');
           }
@@ -64,7 +65,7 @@ Future<void> deletePostMedia(DocumentReference post) async {
         final thumbnailUrl = video['thumbnail'] as String?;
         if (thumbnailUrl != null && thumbnailUrl.isNotEmpty) {
           try {
-            await storage.refFromURL(thumbnailUrl).delete();
+            if (!await deleteFileByUrl(thumbnailUrl)) throw 'not deleted';
           } catch (e) {
             print('Failed to delete video thumbnail $thumbnailUrl: $e');
           }
@@ -79,7 +80,7 @@ Future<void> deletePostMedia(DocumentReference post) async {
         final soundUrl = sound['soundUrl'] as String?;
         if (soundUrl != null && soundUrl.isNotEmpty) {
           try {
-            await storage.refFromURL(soundUrl).delete();
+            if (!await deleteFileByUrl(soundUrl)) throw 'not deleted';
           } catch (e) {
             print('Failed to delete audio $soundUrl: $e');
           }

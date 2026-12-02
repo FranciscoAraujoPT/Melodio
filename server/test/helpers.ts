@@ -38,6 +38,7 @@ export async function startTestEnv(port = 5499, overrides: Partial<Config> = {})
     jwtSecret: 'test-secret-test-secret-test-secret',
     databaseUrl: `postgres://test:test@localhost:${port}/melodio_test`,
     filesDir: join(filesDir, 'files'),
+    corsOrigins: ['http://localhost:3000'],
     ...overrides,
   });
   const db = createPool(config.databaseUrl);

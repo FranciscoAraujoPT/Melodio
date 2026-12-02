@@ -12,12 +12,12 @@ import 'package:flutter/material.dart' hide RepeatMode;
 
 import 'dart:typed_data';
 import 'dart:ui' as ui;
-import 'package:firebase_storage/firebase_storage.dart';
+import '/backend/storage/storage.dart';
 import 'package:http/http.dart' as http;
 import 'package:pdfx/pdfx.dart';
 
-/// Converts the first page of a PDF (from Firebase URL) into a PNG thumbnail
-/// and uploads it to Firebase Storage, returning the public download URL.
+/// Converts the first page of a PDF (from its URL) into a PNG thumbnail
+/// and uploads it to file storage, returning the public download URL.
 Future<String> generatePdfThumbnailUrl(String pdfUrl) async {
   try {
     // Step 1: Download the PDF file from the URL
@@ -46,13 +46,11 @@ Future<String> generatePdfThumbnailUrl(String pdfUrl) async {
 
     final Uint8List pngBytes = pageImage.bytes;
 
-    // Step 5: Upload image to Firebase Storage
+    // Step 5: Upload the image
     final fileName = '${DateTime.now().millisecondsSinceEpoch}.png';
-    final ref = FirebaseStorage.instance.ref().child('pdf_previews/$fileName');
-    final uploadTask = ref.putData(pngBytes);
-    final snapshot = await uploadTask.whenComplete(() {});
-    final downloadUrl = await snapshot.ref.getDownloadURL();
-
+    final downloadUrl =
+        await uploadData('pdf_previews/$fileName', pngBytes, contentType: 'image/png');
+    if (downloadUrl == null) throw Exception('Upload failed');
     return downloadUrl;
   } catch (e) {
     throw Exception('PDF to image failed: $e');

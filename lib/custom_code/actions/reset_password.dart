@@ -12,26 +12,19 @@ import 'package:flutter/material.dart' hide RepeatMode;
 
 // Set your action name, define your arguments and return parameter,
 // and then add the boilerplate code using the green button on the right!
-import 'package:firebase_auth/firebase_auth.dart';
+import '/auth/api_auth/auth_util.dart';
 
+/// Changes the signed-in user's password after confirming the old one.
+/// [email] is kept for compatibility with the existing action call.
 Future<bool> resetPassword(
   BuildContext context,
   String email,
   String oldPassword,
   String newPassword,
 ) async {
-  final FirebaseAuth auth = FirebaseAuth.instance;
-  User? user = auth.currentUser;
-
-  try {
-    AuthCredential credential = EmailAuthProvider.credential(
-      email: email,
-      password: oldPassword,
-    );
-    await user?.reauthenticateWithCredential(credential);
-    await user?.updatePassword(newPassword);
-    return true;
-  } on FirebaseAuthException catch (e) {
-    return false;
-  }
+  if (!loggedIn) return false;
+  return authManager.changePassword(
+    currentPassword: oldPassword,
+    newPassword: newPassword,
+  );
 }

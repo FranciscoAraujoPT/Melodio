@@ -282,6 +282,24 @@ describe('documents', () => {
   });
 });
 
+describe('cors', () => {
+  it('allows the write methods from a configured origin', async () => {
+    const res = await env.app.inject({
+      method: 'OPTIONS',
+      url: '/v1/docs/User/x',
+      headers: {
+        origin: 'http://localhost:3000',
+        'access-control-request-method': 'PATCH',
+      },
+    });
+    assert.equal(res.statusCode, 204);
+    assert.equal(res.headers['access-control-allow-origin'], 'http://localhost:3000');
+    for (const m of ['PUT', 'PATCH', 'DELETE']) {
+      assert.match(String(res.headers['access-control-allow-methods']), new RegExp(m));
+    }
+  });
+});
+
 describe('account deletion', () => {
   it('removes the account and its profile documents', async () => {
     const s = await signup(env, 'bye@example.com');

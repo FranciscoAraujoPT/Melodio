@@ -1,4 +1,4 @@
-import '/auth/firebase_auth/auth_util.dart';
+import '/auth/api_auth/auth_util.dart';
 import '/backend/backend.dart';
 import '/components/empty_states/empty_state_no_messages/empty_state_no_messages_widget.dart';
 import '/flutter_flow/flutter_flow_icon_button.dart';

@@ -1,4 +1,4 @@
-import '/auth/firebase_auth/auth_util.dart';
+import '/auth/api_auth/auth_util.dart';
 import '/backend/backend.dart';
 import '/components/chat/chat_details_overlay/chat_details_overlay_widget.dart';
 import '/components/chat/chat_thread_component/chat_thread_component_widget.dart';
@@ -10,7 +10,7 @@ import 'dart:async';
 import 'dart:ui';
 import '/index.dart';
 import 'chat_details_widget.dart' show ChatDetailsWidget;
-import 'package:cloud_firestore/cloud_firestore.dart' hide Type;
+import '/backend/api/firestore.dart';
 import 'package:auto_size_text/auto_size_text.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';

@@ -11,7 +11,7 @@ import 'package:flutter/material.dart' hide RepeatMode;
 // Begin custom widget code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
-import 'package:cloud_firestore/cloud_firestore.dart';
+import '/backend/api/firestore.dart';
 
 class MusicalStylesText extends StatelessWidget {
   final List<DocumentReference> stylesRefs;

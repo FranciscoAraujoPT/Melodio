@@ -32,6 +32,8 @@ export async function buildApp({ db, config, verifiers = {}, logger = true }: Ap
   await app.register(cors, {
     origin: config.corsOrigins.length ? config.corsOrigins : false,
     credentials: true,
+    // The default only allows GET/HEAD/POST; the API also uses PUT/PATCH/DELETE.
+    methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE'],
   });
 
   app.decorateRequest('auth', null);

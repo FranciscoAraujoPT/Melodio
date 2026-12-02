@@ -13,36 +13,15 @@ import 'package:flutter/material.dart' hide RepeatMode;
 // Set your action name, define your arguments and return parameter,
 // and then add the boilerplate code using the green button on the right!
 
-import 'package:firebase_auth/firebase_auth.dart';
+import '/auth/api_auth/auth_util.dart';
 
+/// Changes the signed-in user's email after confirming their password.
+/// [oldEmail] is kept for compatibility with the existing action call.
 Future<bool> resetEmail(
   String newEmail,
   String oldEmail,
   String password,
 ) async {
-  final auth = FirebaseAuth.instance;
-  final user = auth.currentUser;
-
-  if (user == null) {
-    // No logged-in user
-    return false;
-  }
-
-  try {
-    // Reauthenticate
-    final credential = EmailAuthProvider.credential(
-      email: oldEmail,
-      password: password,
-    );
-    await user.reauthenticateWithCredential(credential);
-
-    // Send a verification link to the new address; the email is only
-    // changed once the user confirms it (updateEmail was removed in
-    // firebase_auth 5+).
-    await user.verifyBeforeUpdateEmail(newEmail);
-
-    return true;
-  } on FirebaseAuthException catch (e) {
-    return false;
-  }
+  if (!loggedIn) return false;
+  return authManager.changeEmail(password: password, newEmail: newEmail);
 }
