@@ -1,0 +1,14 @@
+# Alternative to `npm run db` if you have Docker Desktop installed.
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: melodio
+      POSTGRES_PASSWORD: melodio
+      POSTGRES_DB: melodio
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+volumes:
+  pgdata:
