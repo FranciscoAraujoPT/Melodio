@@ -1,25 +1,8 @@
-import '/auth/api_auth/auth_util.dart';
 import '/backend/backend.dart';
-import '/backend/schema/structs/index.dart';
-import '/components/chat/chat_annex_item/chat_annex_item_widget.dart';
 import '/components/chat/chat_thread_update/chat_thread_update_widget.dart';
-import '/components/empty_states/empty_state_no_chat_messages/empty_state_no_chat_messages_widget.dart';
-import '/flutter_flow/flutter_flow_icon_button.dart';
-import '/flutter_flow/flutter_flow_media_display.dart';
-import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
-import '/flutter_flow/flutter_flow_video_player.dart';
-import '/flutter_flow/flutter_flow_widgets.dart';
-import 'dart:ui';
-import '/custom_code/actions/index.dart' as actions;
 import 'chat_thread_component_widget.dart' show ChatThreadComponentWidget;
-import '/backend/api/firestore.dart';
-import 'package:cached_network_image/cached_network_image.dart';
-import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
 
 class ChatThreadComponentModel
     extends FlutterFlowModel<ChatThreadComponentWidget> {

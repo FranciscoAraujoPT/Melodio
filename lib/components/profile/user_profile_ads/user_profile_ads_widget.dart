@@ -4,14 +4,9 @@ import '/components/empty_states/empty_state_no_ads/empty_state_no_ads_widget.da
 import '/components/profile/edit_post_overlay/edit_post_overlay_widget.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
-import '/flutter_flow/flutter_flow_widgets.dart';
-import 'dart:ui';
 import '/index.dart';
-import '/backend/api/firestore.dart';
 import 'package:auto_size_text/auto_size_text.dart';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
 import 'user_profile_ads_model.dart';
 export 'user_profile_ads_model.dart';
 
@@ -72,7 +67,7 @@ class _UserProfileAdsWidgetState extends State<UserProfileAdsWidget> {
             stream: queryAdvertisementRecord(
               queryBuilder: (advertisementRecord) => advertisementRecord.where(
                 'user',
-                isEqualTo: widget!.userRef,
+                isEqualTo: widget.userRef,
               ),
             ),
             builder: (context, snapshot) {
@@ -94,11 +89,11 @@ class _UserProfileAdsWidgetState extends State<UserProfileAdsWidget> {
                   snapshot.data!;
               if (gridViewAdvertisementRecordList.isEmpty) {
                 return Center(
-                  child: Container(
+                  child: SizedBox(
                     width: MediaQuery.sizeOf(context).width * 10.0,
                     height: double.infinity,
                     child: EmptyStateNoAdsWidget(
-                      userRef: widget!.userRef!,
+                      userRef: widget.userRef!,
                     ),
                   ),
                 );
@@ -191,7 +186,7 @@ class _UserProfileAdsWidgetState extends State<UserProfileAdsWidget> {
                                 Text(
                                   valueOrDefault<String>(
                                     gridViewAdvertisementRecord.title,
-                                    'Error',
+                                    'Erro',
                                   ),
                                   style: FlutterFlowTheme.of(context)
                                       .bodyMedium
@@ -233,7 +228,7 @@ class _UserProfileAdsWidgetState extends State<UserProfileAdsWidget> {
                                                 valueOrDefault<String>(
                                                   gridViewAdvertisementRecord
                                                       .location.city,
-                                                  'Error',
+                                                  'Erro',
                                                 ).maybeHandleOverflow(
                                                   maxChars: 20,
                                                 ),
@@ -268,7 +263,7 @@ class _UserProfileAdsWidgetState extends State<UserProfileAdsWidget> {
                                                       "d/M/y",
                                                       gridViewAdvertisementRecord
                                                           .dateInitial),
-                                                  'Error',
+                                                  'Erro',
                                                 ).maybeHandleOverflow(
                                                   maxChars: 20,
                                                 ),
@@ -303,7 +298,7 @@ class _UserProfileAdsWidgetState extends State<UserProfileAdsWidget> {
                                                       "Hm",
                                                       gridViewAdvertisementRecord
                                                           .dateInitial),
-                                                  'Error',
+                                                  'Erro',
                                                 ).maybeHandleOverflow(
                                                   maxChars: 20,
                                                 ),
@@ -338,9 +333,9 @@ class _UserProfileAdsWidgetState extends State<UserProfileAdsWidget> {
                                                     gridViewAdvertisementRecord
                                                         .price
                                                         .toString(),
-                                                    'Error',
+                                                    'Erro',
                                                   )}€',
-                                                  'Error',
+                                                  'Erro',
                                                 ).maybeHandleOverflow(
                                                   maxChars: 20,
                                                 ),
@@ -365,7 +360,7 @@ class _UserProfileAdsWidgetState extends State<UserProfileAdsWidget> {
                               ],
                             ),
                           ),
-                          if (widget!.userRef == currentUserReference)
+                          if (widget.userRef == currentUserReference)
                             Align(
                               alignment: AlignmentDirectional(1.0, 1.0),
                               child: Padding(

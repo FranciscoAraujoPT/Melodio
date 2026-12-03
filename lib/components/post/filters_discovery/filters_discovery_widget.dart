@@ -1,22 +1,15 @@
 import '/auth/api_auth/auth_util.dart';
+import '/app_config.dart';
 import '/backend/backend.dart';
-import '/backend/schema/structs/index.dart';
 import '/flutter_flow/flutter_flow_autocomplete_options_list.dart';
 import '/flutter_flow/flutter_flow_icon_button.dart';
 import '/flutter_flow/flutter_flow_place_picker.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
-import '/flutter_flow/place.dart';
-import 'dart:io';
-import 'dart:ui';
-import '/backend/api/firestore.dart';
 import 'package:easy_debounce/easy_debounce.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
-import 'package:flutter_spinkit/flutter_spinkit.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
 import 'package:text_search/text_search.dart';
 import 'filters_discovery_model.dart';
 export 'filters_discovery_model.dart';
@@ -52,13 +45,14 @@ class _FiltersDiscoveryWidgetState extends State<FiltersDiscoveryWidget> {
 
     // On component load action.
     SchedulerBinding.instance.addPostFrameCallback((_) async {
-      if (widget!.filters != null) {
+      if (widget.filters != null) {
         await Future.wait([
           Future(() async {
             for (int loop1Index = 0; loop1Index >= 0; loop1Index++) {
-              final loop$1Items = widget!.filters?.instruments;
-              if (loop$1Items == null || loop1Index >= loop$1Items.length)
+              final loop$1Items = widget.filters?.instruments;
+              if (loop$1Items == null || loop1Index >= loop$1Items.length) {
                 break;
+              }
               final currentLoop1Item = loop$1Items[loop1Index];
               _model.currentInstrument =
                   await InstrumentsRecord.getDocumentOnce(currentLoop1Item);
@@ -68,9 +62,10 @@ class _FiltersDiscoveryWidgetState extends State<FiltersDiscoveryWidget> {
           }),
           Future(() async {
             for (int loop2Index = 0; loop2Index >= 0; loop2Index++) {
-              final loop$2Items = widget!.filters?.styles;
-              if (loop$2Items == null || loop2Index >= loop$2Items.length)
+              final loop$2Items = widget.filters?.styles;
+              if (loop$2Items == null || loop2Index >= loop$2Items.length) {
                 break;
+              }
               final currentLoop2Item = loop$2Items[loop2Index];
               _model.currentMusicStyle =
                   await MusicStylesRecord.getDocumentOnce(currentLoop2Item);
@@ -79,20 +74,20 @@ class _FiltersDiscoveryWidgetState extends State<FiltersDiscoveryWidget> {
             }
           }),
           Future(() async {
-            if (widget!.filters?.location != null) {
-              _model.location = widget!.filters?.location;
+            if (widget.filters?.location != null) {
+              _model.location = widget.filters?.location;
               safeSetState(() {});
             } else {
               if (currentUserDocument?.location != null) {
-                _model.location = currentUserDocument?.location?.latlng;
+                _model.location = currentUserDocument?.location.latlng;
                 safeSetState(() {});
               }
             }
           }),
           Future(() async {
-            if (widget!.filters?.radiusKm != null) {
+            if (widget.filters?.radiusKm != null) {
               _model.radiusKm = valueOrDefault<double>(
-                widget!.filters?.radiusKm,
+                widget.filters?.radiusKm,
                 0.0,
               );
               safeSetState(() {});
@@ -178,7 +173,7 @@ class _FiltersDiscoveryWidgetState extends State<FiltersDiscoveryWidget> {
                       onTap: () async {
                         _model.instrumentsList = [];
                         _model.musicStylesList = [];
-                        _model.location = currentUserDocument?.location?.latlng;
+                        _model.location = currentUserDocument?.location.latlng;
                         _model.radiusKm = 1000.0;
                         safeSetState(() {});
                         safeSetState(() {
@@ -310,7 +305,7 @@ class _FiltersDiscoveryWidgetState extends State<FiltersDiscoveryWidget> {
                                       intrumentsInstrumentsRecordList =
                                       snapshot.data!;
 
-                                  return Container(
+                                  return SizedBox(
                                     width:
                                         MediaQuery.sizeOf(context).width * 0.8,
                                     child: Autocomplete<String>(
@@ -377,9 +372,6 @@ class _FiltersDiscoveryWidgetState extends State<FiltersDiscoveryWidget> {
                                                           .intrumentsSelectedOption) &&
                                                   (_model.intrumentsTextController
                                                               .text !=
-                                                          null &&
-                                                      _model.intrumentsTextController
-                                                              .text !=
                                                           '')) {
                                                 safeSetState(() {
                                                   _model.simpleSearchResults1 =
@@ -390,7 +382,7 @@ class _FiltersDiscoveryWidgetState extends State<FiltersDiscoveryWidget> {
                                                               TextSearchItem
                                                                   .fromTerms(
                                                                       record, [
-                                                            record.name!
+                                                            record.name
                                                           ]),
                                                         )
                                                         .toList(),
@@ -401,7 +393,6 @@ class _FiltersDiscoveryWidgetState extends State<FiltersDiscoveryWidget> {
                                                           .map((r) => r.object)
                                                           .take(1)
                                                           .toList();
-                                                  ;
                                                 });
                                                 if (_model.instrumentsList
                                                         .where((e) =>
@@ -461,9 +452,6 @@ class _FiltersDiscoveryWidgetState extends State<FiltersDiscoveryWidget> {
                                                     _model
                                                         .intrumentsSelectedOption) &&
                                                 (_model.intrumentsTextController
-                                                            .text !=
-                                                        null &&
-                                                    _model.intrumentsTextController
                                                             .text !=
                                                         '')) {
                                               if (_model.instrumentsList
@@ -667,7 +655,7 @@ class _FiltersDiscoveryWidgetState extends State<FiltersDiscoveryWidget> {
                                                 child: Text(
                                                   valueOrDefault<String>(
                                                     intrumentsWrapTagsItem.name,
-                                                    'Error',
+                                                    'Erro',
                                                   ),
                                                   textAlign: TextAlign.center,
                                                   style: FlutterFlowTheme.of(
@@ -779,7 +767,7 @@ class _FiltersDiscoveryWidgetState extends State<FiltersDiscoveryWidget> {
                                       musicStylesMusicStylesRecordList =
                                       snapshot.data!;
 
-                                  return Container(
+                                  return SizedBox(
                                     width:
                                         MediaQuery.sizeOf(context).width * 0.8,
                                     child: Autocomplete<String>(
@@ -846,9 +834,6 @@ class _FiltersDiscoveryWidgetState extends State<FiltersDiscoveryWidget> {
                                                           .musicStylesSelectedOption) &&
                                                   (_model.musicStylesTextController
                                                               .text !=
-                                                          null &&
-                                                      _model.musicStylesTextController
-                                                              .text !=
                                                           '')) {
                                                 safeSetState(() {
                                                   _model.simpleSearchResults2 =
@@ -859,7 +844,7 @@ class _FiltersDiscoveryWidgetState extends State<FiltersDiscoveryWidget> {
                                                               TextSearchItem
                                                                   .fromTerms(
                                                                       record, [
-                                                            record.name!
+                                                            record.name
                                                           ]),
                                                         )
                                                         .toList(),
@@ -870,7 +855,6 @@ class _FiltersDiscoveryWidgetState extends State<FiltersDiscoveryWidget> {
                                                           .map((r) => r.object)
                                                           .take(1)
                                                           .toList();
-                                                  ;
                                                 });
                                                 if (_model.musicStylesList
                                                         .where((e) =>
@@ -930,9 +914,6 @@ class _FiltersDiscoveryWidgetState extends State<FiltersDiscoveryWidget> {
                                                     _model
                                                         .musicStylesSelectedOption) &&
                                                 (_model.musicStylesTextController
-                                                            .text !=
-                                                        null &&
-                                                    _model.musicStylesTextController
                                                             .text !=
                                                         '')) {
                                               if (_model.musicStylesList
@@ -1137,7 +1118,7 @@ class _FiltersDiscoveryWidgetState extends State<FiltersDiscoveryWidget> {
                                                   valueOrDefault<String>(
                                                     musicStylesWrapTagsItem
                                                         .name,
-                                                    'Error',
+                                                    'Erro',
                                                   ),
                                                   textAlign: TextAlign.center,
                                                   style: FlutterFlowTheme.of(
@@ -1226,11 +1207,11 @@ class _FiltersDiscoveryWidgetState extends State<FiltersDiscoveryWidget> {
                             ),
                             FlutterFlowPlacePicker(
                               iOSGoogleMapsApiKey:
-                                  'AIzaSyDtfrG3DVezLbJt2vELUEQmEjJBRAst0TI',
+                                  googleMapsKeyIos,
                               androidGoogleMapsApiKey:
-                                  'AIzaSyBqnCBTuBKseg7LDd04JPxXABKUUM6zkI0',
+                                  googleMapsKeyAndroid,
                               webGoogleMapsApiKey:
-                                  'AIzaSyAMpVykc7HEWGk_MsNtJ3PNmhDkmcCT-tI',
+                                  googleMapsKeyWeb,
                               onSelect: (place) async {
                                 safeSetState(
                                     () => _model.placePickerValue = place);
@@ -1309,7 +1290,7 @@ class _FiltersDiscoveryWidgetState extends State<FiltersDiscoveryWidget> {
                             ),
                             SliderTheme(
                               data: SliderThemeData(
-                                showValueIndicator: ShowValueIndicator.always,
+                                showValueIndicator: ShowValueIndicator.onDrag,
                               ),
                               child: Slider(
                                 activeColor:
@@ -1342,14 +1323,9 @@ class _FiltersDiscoveryWidgetState extends State<FiltersDiscoveryWidget> {
                             )),
                         child: FFButtonWidget(
                           onPressed: () async {
-                            if (_model.placePickerValue.latLng != null) {
-                              _model.location = _model.placePickerValue.latLng;
-                              _model.radiusKm = _model.sliderValue!;
-                              safeSetState(() {});
-                            } else {
-                              _model.radiusKm = _model.sliderValue!;
-                              safeSetState(() {});
-                            }
+                            _model.location = _model.placePickerValue.latLng;
+                            _model.radiusKm = _model.sliderValue!;
+                            safeSetState(() {});
 
                             Navigator.pop(
                                 context,

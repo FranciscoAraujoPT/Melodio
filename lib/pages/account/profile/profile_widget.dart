@@ -1,7 +1,10 @@
 import '/auth/api_auth/auth_util.dart';
+import '/app_config.dart';
 import '/backend/backend.dart';
+import '/components/profile/profile_subtitle.dart';
+import '/components/profile/notifications_bell.dart';
+import '/components/profile/profile_actions.dart';
 import '/backend/schema/enums/enums.dart';
-import '/backend/schema/structs/index.dart';
 import '/components/profile/new_post_overlay/new_post_overlay_widget.dart';
 import '/components/profile/user_profile_ads/user_profile_ads_widget.dart';
 import '/components/profile/user_profile_description/user_profile_description_widget.dart';
@@ -13,27 +16,16 @@ import '/flutter_flow/flutter_flow_place_picker.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
-import '/flutter_flow/place.dart';
-import 'dart:io';
-import 'dart:math';
-import 'dart:ui';
 import '/flutter_flow/random_data_util.dart' as random_data;
 import '/index.dart';
 import 'dart:async';
-import 'package:badges/badges.dart' as badges;
-import '/backend/api/firestore.dart';
 import 'package:smooth_page_indicator/smooth_page_indicator.dart'
     as smooth_page_indicator;
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:collection/collection.dart';
 import 'package:easy_debounce/easy_debounce.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/scheduler.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import 'package:flutter_spinkit/flutter_spinkit.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
 import 'package:text_search/text_search.dart';
 import 'profile_model.dart';
 export 'profile_model.dart';
@@ -105,8 +97,8 @@ class _ProfileWidgetState extends State<ProfileWidget>
   Widget build(BuildContext context) {
     return FutureBuilder<UserRecord>(
       future: (_model.documentRequestCompleter ??= Completer<UserRecord>()
-            ..complete(UserRecord.getDocumentOnce(widget!.userRef != null
-                ? widget!.userRef!
+            ..complete(UserRecord.getDocumentOnce(widget.userRef != null
+                ? widget.userRef!
                 : currentUserReference!)))
           .future,
       builder: (context, snapshot) {
@@ -231,35 +223,11 @@ class _ProfileWidgetState extends State<ProfileWidget>
                                 child: Container(
                                   height: 60.0,
                                   decoration: BoxDecoration(),
-                                  child: badges.Badge(
-                                    badgeContent: Text(
-                                      '1',
-                                      style: FlutterFlowTheme.of(context)
-                                          .titleSmall
-                                          .override(
-                                            fontFamily: 'Poppins',
-                                            color: Colors.white,
-                                            letterSpacing: 0.0,
-                                          ),
-                                    ),
-                                    showBadge: true,
-                                    shape: badges.BadgeShape.circle,
-                                    badgeColor:
-                                        FlutterFlowTheme.of(context).primary,
-                                    elevation: 4.0,
-                                    padding: EdgeInsetsDirectional.fromSTEB(
-                                        8.0, 8.0, 8.0, 8.0),
-                                    position: badges.BadgePosition.topEnd(),
-                                    animationType:
-                                        badges.BadgeAnimationType.scale,
-                                    toAnimate: true,
-                                    child: Icon(
-                                      Icons.notifications_none,
-                                      color: FlutterFlowTheme.of(context)
-                                          .primaryText,
-                                      size: 30.0,
-                                    ),
-                                  ),
+                                  // Only on your own profile: it shows your unread chats.
+                                  child: currentUserReference ==
+                                          profileUserRecord.reference
+                                      ? const NotificationsBell()
+                                      : const SizedBox(width: 36),
                                 ),
                               ),
                             ],
@@ -267,7 +235,7 @@ class _ProfileWidgetState extends State<ProfileWidget>
                           Text(
                             valueOrDefault<String>(
                               profileUserRecord.displayName,
-                              'Error',
+                              'Erro',
                             ),
                             style: FlutterFlowTheme.of(context)
                                 .bodyMedium
@@ -279,15 +247,7 @@ class _ProfileWidgetState extends State<ProfileWidget>
                                   fontWeight: FontWeight.w600,
                                 ),
                           ),
-                          Text(
-                            'Voz | Jazz',
-                            style: FlutterFlowTheme.of(context)
-                                .bodyMedium
-                                .override(
-                                  fontFamily: 'Poppins',
-                                  letterSpacing: 0.0,
-                                ),
-                          ),
+                          ProfileSubtitle(user: profileUserRecord),
                           Padding(
                             padding: EdgeInsetsDirectional.fromSTEB(
                                 valueOrDefault<double>(
@@ -310,20 +270,20 @@ class _ProfileWidgetState extends State<ProfileWidget>
                                 AuthUserStreamWidget(
                                   builder: (context) => FFButtonWidget(
                                     onPressed: () async {
-                                      if ((widget!.userRef != null) &&
-                                          (widget!.userRef !=
+                                      if ((widget.userRef != null) &&
+                                          (widget.userRef !=
                                               currentUserReference)) {
                                         if ((currentUserDocument?.favourites
-                                                        ?.toList() ??
+                                                        .toList() ??
                                                     [])
-                                                .contains(widget!.userRef) ==
+                                                .contains(widget.userRef) ==
                                             true) {
                                           await currentUserReference!.update({
                                             ...mapToFirestore(
                                               {
                                                 'favourites':
                                                     FieldValue.arrayRemove(
-                                                        [widget!.userRef]),
+                                                        [widget.userRef]),
                                               },
                                             ),
                                           });
@@ -337,7 +297,7 @@ class _ProfileWidgetState extends State<ProfileWidget>
                                               {
                                                 'favourites':
                                                     FieldValue.arrayUnion(
-                                                        [widget!.userRef]),
+                                                        [widget.userRef]),
                                               },
                                             ),
                                           });
@@ -348,10 +308,8 @@ class _ProfileWidgetState extends State<ProfileWidget>
                                         }
                                       } else {
                                         if (_model.editProfileFlag == false) {
-                                          if ((_model.musicStylesList.length ==
-                                                  0) &&
-                                              (_model.instrumentsList.length ==
-                                                  0)) {
+                                          if ((_model.musicStylesList.isEmpty) &&
+                                              (_model.instrumentsList.isEmpty)) {
                                             _model.artistIntrumentsStyles =
                                                 await queryArtistRecordOnce(
                                               parent:
@@ -368,8 +326,9 @@ class _ProfileWidgetState extends State<ProfileWidget>
                                                       ?.musicStyles;
                                                   if (loop$1Items == null ||
                                                       loop1Index >=
-                                                          loop$1Items.length)
+                                                          loop$1Items.length) {
                                                     break;
+                                                  }
                                                   final currentLoop1Item =
                                                       loop$1Items[loop1Index];
                                                   _model.musicStyles =
@@ -389,8 +348,9 @@ class _ProfileWidgetState extends State<ProfileWidget>
                                                       ?.instruments;
                                                   if (loop$2Items == null ||
                                                       loop2Index >=
-                                                          loop$2Items.length)
+                                                          loop$2Items.length) {
                                                     break;
+                                                  }
                                                   final currentLoop2Item =
                                                       loop$2Items[loop2Index];
                                                   _model.instrument =
@@ -425,7 +385,12 @@ class _ProfileWidgetState extends State<ProfileWidget>
                                       currentUserReference ==
                                               profileUserRecord.reference
                                           ? 'Editar informações'
-                                          : 'Adicionar favoritos',
+                                          : ((currentUserDocument?.favourites
+                                                          .toList() ??
+                                                      [])
+                                                  .contains(widget.userRef)
+                                              ? 'Remover dos favoritos'
+                                              : 'Adicionar aos favoritos'),
                                       'Adicionar favoritos',
                                     ),
                                     options: FFButtonOptions(
@@ -439,14 +404,14 @@ class _ProfileWidgetState extends State<ProfileWidget>
                                               0.0, 0.0, 0.0, 0.0),
                                       color: valueOrDefault<Color>(
                                         (_model.editProfileFlag == true) ||
-                                                ((widget!.userRef != null) &&
-                                                    (widget!.userRef !=
+                                                ((widget.userRef != null) &&
+                                                    (widget.userRef !=
                                                         currentUserReference) &&
                                                     ((currentUserDocument
                                                                     ?.favourites
-                                                                    ?.toList() ??
+                                                                    .toList() ??
                                                                 [])
-                                                            .contains(widget!
+                                                            .contains(widget
                                                                 .userRef) ==
                                                         true))
                                             ? Color(0xFF8DC6BF)
@@ -475,8 +440,13 @@ class _ProfileWidgetState extends State<ProfileWidget>
                                 ),
                                 FFButtonWidget(
                                   onPressed: () async {
-                                    if ((widget!.userRef != null) &&
-                                        (widget!.userRef !=
+// On your own profile this button shares it.
+if (currentUserReference == profileUserRecord.reference) {
+  await shareProfile(context, profileUserRecord.reference);
+  return;
+}
+                                    if ((widget.userRef != null) &&
+                                        (widget.userRef !=
                                             currentUserReference)) {
                                       _model.chatOption1 =
                                           await queryChatsRecordOnce(
@@ -489,12 +459,18 @@ class _ProfileWidgetState extends State<ProfileWidget>
                                                 )
                                                 .where(
                                                   'user_b',
-                                                  isEqualTo: widget!.userRef,
+                                                  isEqualTo: widget.userRef,
                                                 ),
                                         singleRecord: true,
                                       ).then((s) => s.firstOrNull);
                                       if (_model.chatOption1?.reference !=
                                           null) {
+// Show the conversation again if it was archived.
+                                        await _model.chatOption1!.reference
+                                            .update({
+                                          'activeUsers': FieldValue.arrayUnion(
+                                              [currentUserReference]),
+                                        });
                                         context.pushNamed(
                                           ChatDetailsWidget.routeName,
                                           queryParameters: {
@@ -514,7 +490,7 @@ class _ProfileWidgetState extends State<ProfileWidget>
                                               chatsRecord
                                                   .where(
                                                     'user_a',
-                                                    isEqualTo: widget!.userRef,
+                                                    isEqualTo: widget.userRef,
                                                   )
                                                   .where(
                                                     'user_b',
@@ -525,6 +501,13 @@ class _ProfileWidgetState extends State<ProfileWidget>
                                         ).then((s) => s.firstOrNull);
                                         if (_model.chatOption2?.reference !=
                                             null) {
+// Show the conversation again if it was archived.
+                                          await _model.chatOption2!.reference
+                                              .update({
+                                            'activeUsers':
+                                                FieldValue.arrayUnion(
+                                                    [currentUserReference]),
+                                          });
                                           context.pushNamed(
                                             ChatDetailsWidget.routeName,
                                             queryParameters: {
@@ -541,7 +524,7 @@ class _ProfileWidgetState extends State<ProfileWidget>
                                           _model.addToChatUsersList(
                                               currentUserReference!);
                                           _model.addToChatUsersList(
-                                              widget!.userRef!);
+                                              widget.userRef!);
                                           // newChat
 
                                           var chatsRecordReference =
@@ -549,7 +532,7 @@ class _ProfileWidgetState extends State<ProfileWidget>
                                           await chatsRecordReference.set({
                                             ...createChatsRecordData(
                                               userA: currentUserReference,
-                                              userB: widget!.userRef,
+                                              userB: widget.userRef,
                                               lastMessage: '',
                                               lastMessageTime:
                                                   getCurrentTimestamp,
@@ -562,6 +545,8 @@ class _ProfileWidgetState extends State<ProfileWidget>
                                             ...mapToFirestore(
                                               {
                                                 'users': _model.chatUsersList,
+                                                'activeUsers':
+                                                    _model.chatUsersList,
                                               },
                                             ),
                                           });
@@ -569,7 +554,7 @@ class _ProfileWidgetState extends State<ProfileWidget>
                                               ChatsRecord.getDocumentFromData({
                                             ...createChatsRecordData(
                                               userA: currentUserReference,
-                                              userB: widget!.userRef,
+                                              userB: widget.userRef,
                                               lastMessage: '',
                                               lastMessageTime:
                                                   getCurrentTimestamp,
@@ -582,6 +567,8 @@ class _ProfileWidgetState extends State<ProfileWidget>
                                             ...mapToFirestore(
                                               {
                                                 'users': _model.chatUsersList,
+                                                'activeUsers':
+                                                    _model.chatUsersList,
                                               },
                                             ),
                                           }, chatsRecordReference);
@@ -666,7 +653,7 @@ class _ProfileWidgetState extends State<ProfileWidget>
                                           child: Padding(
                                             padding: MediaQuery.viewInsetsOf(
                                                 context),
-                                            child: Container(
+                                            child: SizedBox(
                                               height: MediaQuery.sizeOf(context)
                                                       .height *
                                                   1.0,
@@ -691,7 +678,7 @@ class _ProfileWidgetState extends State<ProfileWidget>
                               child: Builder(
                                 builder: (context) {
                                   if (profileUserRecord.type == UserType.Both) {
-                                    return Container(
+                                    return SizedBox(
                                       width: MediaQuery.sizeOf(context).width *
                                           1.0,
                                       height: double.infinity,
@@ -795,7 +782,7 @@ class _ProfileWidgetState extends State<ProfileWidget>
                                     );
                                   } else if (profileUserRecord.type ==
                                       UserType.Buyer) {
-                                    return Container(
+                                    return SizedBox(
                                       width: MediaQuery.sizeOf(context).width *
                                           1.0,
                                       height: double.infinity,
@@ -887,7 +874,7 @@ class _ProfileWidgetState extends State<ProfileWidget>
                                       ),
                                     );
                                   } else {
-                                    return Container(
+                                    return SizedBox(
                                       width: MediaQuery.sizeOf(context).width *
                                           1.0,
                                       height: double.infinity,
@@ -1033,7 +1020,7 @@ class _ProfileWidgetState extends State<ProfileWidget>
                                           Align(
                                             alignment:
                                                 AlignmentDirectional(-1.0, 0.0),
-                                            child: Container(
+                                            child: SizedBox(
                                               width: MediaQuery.sizeOf(context)
                                                       .width *
                                                   0.8,
@@ -1179,11 +1166,11 @@ class _ProfileWidgetState extends State<ProfileWidget>
                                           ),
                                           FlutterFlowPlacePicker(
                                             iOSGoogleMapsApiKey:
-                                                'AIzaSyDtfrG3DVezLbJt2vELUEQmEjJBRAst0TI',
+                                                googleMapsKeyIos,
                                             androidGoogleMapsApiKey:
-                                                'AIzaSyBqnCBTuBKseg7LDd04JPxXABKUUM6zkI0',
+                                                googleMapsKeyAndroid,
                                             webGoogleMapsApiKey:
-                                                'AIzaSyAMpVykc7HEWGk_MsNtJ3PNmhDkmcCT-tI',
+                                                googleMapsKeyWeb,
                                             onSelect: (place) async {
                                               safeSetState(() => _model
                                                   .placePickerValue = place);
@@ -1304,7 +1291,7 @@ class _ProfileWidgetState extends State<ProfileWidget>
                                                         musicStylesMusicStylesRecordList =
                                                         snapshot.data!;
 
-                                                    return Container(
+                                                    return SizedBox(
                                                       width: MediaQuery.sizeOf(
                                                                   context)
                                                               .width *
@@ -1404,8 +1391,6 @@ class _ProfileWidgetState extends State<ProfileWidget>
                                                                         _model
                                                                             .musicStylesSelectedOption) &&
                                                                     (_model.musicStylesTextController.text !=
-                                                                            null &&
-                                                                        _model.musicStylesTextController.text !=
                                                                             '')) {
                                                                   safeSetState(
                                                                       () {
@@ -1415,7 +1400,7 @@ class _ProfileWidgetState extends State<ProfileWidget>
                                                                           .map(
                                                                             (record) =>
                                                                                 TextSearchItem.fromTerms(record, [
-                                                                              record.name!
+                                                                              record.name
                                                                             ]),
                                                                           )
                                                                           .toList(),
@@ -1425,7 +1410,6 @@ class _ProfileWidgetState extends State<ProfileWidget>
                                                                             .map((r) =>
                                                                                 r.object)
                                                                             .toList();
-                                                                    ;
                                                                   });
                                                                   if (_model
                                                                           .musicStylesList
@@ -1487,9 +1471,6 @@ class _ProfileWidgetState extends State<ProfileWidget>
                                                                       _model
                                                                           .musicStylesSelectedOption) &&
                                                                   (_model.musicStylesTextController
-                                                                              .text !=
-                                                                          null &&
-                                                                      _model.musicStylesTextController
                                                                               .text !=
                                                                           '')) {
                                                                 if (_model
@@ -1751,7 +1732,7 @@ class _ProfileWidgetState extends State<ProfileWidget>
                                                                         String>(
                                                                       musicStylesWrapTagsItem
                                                                           .name,
-                                                                      'Error',
+                                                                      'Erro',
                                                                     ),
                                                                     textAlign:
                                                                         TextAlign
@@ -1878,7 +1859,7 @@ class _ProfileWidgetState extends State<ProfileWidget>
                                                         instrumentsInstrumentsRecordList =
                                                         snapshot.data!;
 
-                                                    return Container(
+                                                    return SizedBox(
                                                       width: MediaQuery.sizeOf(
                                                                   context)
                                                               .width *
@@ -1975,8 +1956,6 @@ class _ProfileWidgetState extends State<ProfileWidget>
                                                                         _model
                                                                             .instrumentsSelectedOption) &&
                                                                     (_model.instrumentsTextController.text !=
-                                                                            null &&
-                                                                        _model.instrumentsTextController.text !=
                                                                             '')) {
                                                                   safeSetState(
                                                                       () {
@@ -1986,7 +1965,7 @@ class _ProfileWidgetState extends State<ProfileWidget>
                                                                           .map(
                                                                             (record) =>
                                                                                 TextSearchItem.fromTerms(record, [
-                                                                              record.name!
+                                                                              record.name
                                                                             ]),
                                                                           )
                                                                           .toList(),
@@ -1996,7 +1975,6 @@ class _ProfileWidgetState extends State<ProfileWidget>
                                                                             .map((r) =>
                                                                                 r.object)
                                                                             .toList();
-                                                                    ;
                                                                   });
                                                                   if (_model
                                                                           .instrumentsList
@@ -2058,9 +2036,6 @@ class _ProfileWidgetState extends State<ProfileWidget>
                                                                       _model
                                                                           .instrumentsSelectedOption) &&
                                                                   (_model.instrumentsTextController
-                                                                              .text !=
-                                                                          null &&
-                                                                      _model.instrumentsTextController
                                                                               .text !=
                                                                           '')) {
                                                                 if (_model
@@ -2322,7 +2297,7 @@ class _ProfileWidgetState extends State<ProfileWidget>
                                                                         String>(
                                                                       intrumentsWrapTagsItem
                                                                           .name,
-                                                                      'Error',
+                                                                      'Erro',
                                                                     ),
                                                                     textAlign:
                                                                         TextAlign
@@ -2421,7 +2396,7 @@ class _ProfileWidgetState extends State<ProfileWidget>
                                               Align(
                                                 alignment: AlignmentDirectional(
                                                     -1.0, 0.0),
-                                                child: Container(
+                                                child: SizedBox(
                                                   width:
                                                       MediaQuery.sizeOf(context)
                                                               .width *
@@ -2441,9 +2416,6 @@ class _ProfileWidgetState extends State<ProfileWidget>
                                                     onFieldSubmitted:
                                                         (_) async {
                                                       if (_model.repertoireTextController
-                                                                  .text !=
-                                                              null &&
-                                                          _model.repertoireTextController
                                                                   .text !=
                                                               '') {
                                                         if (_model
@@ -2680,7 +2652,7 @@ class _ProfileWidgetState extends State<ProfileWidget>
                                                                     valueOrDefault<
                                                                         String>(
                                                                       repertoireWrapTagsItem,
-                                                                      'Error',
+                                                                      'Erro',
                                                                     ).maybeHandleOverflow(
                                                                       maxChars:
                                                                           20,
@@ -2773,10 +2745,17 @@ class _ProfileWidgetState extends State<ProfileWidget>
                                               .update(createUserRecordData(
                                             description: _model
                                                 .descriptionTextController.text,
-                                            location: updateLocationStruct(
-                                              _model.userLocation,
-                                              clearUnsetFields: false,
-                                            ),
+                                            // Only when a place was picked: saving
+                                            // used to overwrite it with an empty one.
+                                            location: _model.placePickerValue.name
+                                                        .isNotEmpty ||
+                                                    _model.placePickerValue.city
+                                                        .isNotEmpty
+                                                ? updateLocationStruct(
+                                                    _model.userLocation,
+                                                    clearUnsetFields: false,
+                                                  )
+                                                : null,
                                           ));
                                           if (currentUserDocument?.type !=
                                               UserType.Buyer) {

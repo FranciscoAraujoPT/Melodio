@@ -1,22 +1,8 @@
-import '/auth/api_auth/auth_util.dart';
-import '/backend/backend.dart';
-import '/components/chat/chat_details_overlay/chat_details_overlay_widget.dart';
 import '/components/chat/chat_thread_component/chat_thread_component_widget.dart';
-import '/flutter_flow/flutter_flow_icon_button.dart';
-import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
-import '/flutter_flow/flutter_flow_widgets.dart';
-import 'dart:async';
-import 'dart:ui';
 import '/index.dart';
 import 'chat_details_widget.dart' show ChatDetailsWidget;
-import '/backend/api/firestore.dart';
-import 'package:auto_size_text/auto_size_text.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/scheduler.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
 
 class ChatDetailsModel extends FlutterFlowModel<ChatDetailsWidget> {
   ///  Local state fields for this page.

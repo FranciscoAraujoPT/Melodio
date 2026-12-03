@@ -117,10 +117,11 @@ dynamic _encode(dynamic v) {
   if (v is DateTime) return {r'$ts': v.toUtc().toIso8601String()};
   if (v is Timestamp) return {r'$ts': v.toDate().toUtc().toIso8601String()};
   if (v is DocumentReference) return {r'$ref': v.path};
-  if (v is GeoPoint)
+  if (v is GeoPoint) {
     return {
       r'$geo': {'lat': v.latitude, 'lng': v.longitude}
     };
+  }
   if (v is FieldValue) return v._json;
   if (v is Map) return v.map((k, e) => MapEntry(k.toString(), _encode(e)));
   if (v is Iterable) return v.map(_encode).toList();
@@ -488,7 +489,7 @@ class Query<T extends Object?> {
 }
 
 class CollectionReference<T extends Object?> extends Query<T> {
-  CollectionReference._(String path) : super._(path);
+  CollectionReference._(super.path) : super._();
 
   String get path => _collection;
   String get id => path.split('/').last;

@@ -2,16 +2,12 @@ import '/auth/api_auth/auth_util.dart';
 import '/flutter_flow/flutter_flow_animations.dart';
 import '/flutter_flow/flutter_flow_icon_button.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
+import '/app_config.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
-import 'dart:math';
-import 'dart:ui';
 import 'package:easy_debounce/easy_debounce.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/scheduler.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'contact_us_model.dart';
 export 'contact_us_model.dart';
@@ -96,7 +92,7 @@ class _ContactUsWidgetState extends State<ContactUsWidget>
                   MediaQuery.sizeOf(context).height * 0.05,
                   0.0,
                 )),
-            child: Container(
+            child: SizedBox(
               width: MediaQuery.sizeOf(context).width * 1.0,
               height: MediaQuery.sizeOf(context).height * 1.0,
               child: Stack(
@@ -159,7 +155,7 @@ class _ContactUsWidgetState extends State<ContactUsWidget>
                                 ),
                                 0.0,
                                 0.0),
-                            child: Container(
+                            child: SizedBox(
                               width: MediaQuery.sizeOf(context).width * 0.8,
                               child: Form(
                                 key: _model.formKey,
@@ -208,7 +204,7 @@ class _ContactUsWidgetState extends State<ContactUsWidget>
                                                           0.02,
                                                       0.0,
                                                     )),
-                                            child: Container(
+                                            child: SizedBox(
                                               width: MediaQuery.sizeOf(context)
                                                       .width *
                                                   0.8,
@@ -352,7 +348,7 @@ class _ContactUsWidgetState extends State<ContactUsWidget>
                                                           0.02,
                                                       0.0,
                                                     )),
-                                            child: Container(
+                                            child: SizedBox(
                                               width: MediaQuery.sizeOf(context)
                                                       .width *
                                                   0.8,
@@ -497,7 +493,7 @@ class _ContactUsWidgetState extends State<ContactUsWidget>
                                                           0.05,
                                                       0.0,
                                                     )),
-                                            child: Container(
+                                            child: SizedBox(
                                               width: MediaQuery.sizeOf(context)
                                                       .width *
                                                   0.8,
@@ -624,13 +620,12 @@ class _ContactUsWidgetState extends State<ContactUsWidget>
                                               }
                                               await launchUrl(Uri(
                                                   scheme: 'mailto',
-                                                  path:
-                                                      'francisco.g.calado.araújo@gmail.com',
+                                                  path: supportEmail,
                                                   query: {
                                                     'subject':
-                                                        'Melodio Support:${currentUserUid}',
+                                                        'Melodio: contacto de $currentUserUid',
                                                     'body':
-                                                        'Email: ${_model.emailTextController.text}Name: ${_model.nameTextController.text}Comment: ${_model.commentTextController.text}',
+                                                        'Nome: ${_model.nameTextController.text}\nEmail: ${_model.emailTextController.text}\n\n${_model.commentTextController.text}',
                                                   }
                                                       .entries
                                                       .map((MapEntry<String,

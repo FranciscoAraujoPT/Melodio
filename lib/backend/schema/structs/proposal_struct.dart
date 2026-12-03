@@ -4,7 +4,6 @@ import '/backend/api/firestore.dart';
 
 import '/backend/schema/util/firestore_util.dart';
 import '/backend/schema/util/schema_util.dart';
-import '/backend/schema/enums/enums.dart';
 
 import 'index.dart';
 import '/flutter_flow/flutter_flow_util.dart';
@@ -15,11 +14,13 @@ class ProposalStruct extends FFFirebaseStruct {
     double? suggestedPrice,
     String? suggestedTitle,
     bool? artistAgree,
+    bool? paid,
     FirestoreUtilData firestoreUtilData = const FirestoreUtilData(),
   })  : _ad = ad,
         _suggestedPrice = suggestedPrice,
         _suggestedTitle = suggestedTitle,
         _artistAgree = artistAgree,
+        _paid = paid,
         super(firestoreUtilData);
 
   // "Ad" field.
@@ -53,11 +54,16 @@ class ProposalStruct extends FFFirebaseStruct {
 
   bool hasArtistAgree() => _artistAgree != null;
 
+  // "paid" field: set by the server after a verified payment.
+  final bool? _paid;
+  bool get paid => _paid ?? false;
+
   static ProposalStruct fromMap(Map<String, dynamic> data) => ProposalStruct(
         ad: data['Ad'] as DocumentReference?,
         suggestedPrice: castToType<double>(data['suggested_price']),
         suggestedTitle: data['suggested_title'] as String?,
         artistAgree: data['artist_agree'] as bool?,
+        paid: data['paid'] as bool?,
       );
 
   static ProposalStruct? maybeFromMap(dynamic data) =>
@@ -124,12 +130,13 @@ class ProposalStruct extends FFFirebaseStruct {
         ad == other.ad &&
         suggestedPrice == other.suggestedPrice &&
         suggestedTitle == other.suggestedTitle &&
-        artistAgree == other.artistAgree;
+        artistAgree == other.artistAgree &&
+        paid == other.paid;
   }
 
   @override
   int get hashCode => const ListEquality()
-      .hash([ad, suggestedPrice, suggestedTitle, artistAgree]);
+      .hash([ad, suggestedPrice, suggestedTitle, artistAgree, paid]);
 }
 
 ProposalStruct createProposalStruct({

@@ -3,11 +3,7 @@ import '/backend/schema/enums/enums.dart';
 import '/components/empty_states/no_information_text/no_information_text_widget.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
-import '/flutter_flow/flutter_flow_widgets.dart';
-import 'dart:ui';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
 import 'user_profile_description_model.dart';
 export 'user_profile_description_model.dart';
 
@@ -107,7 +103,7 @@ class _UserProfileDescriptionWidgetState
                         0.0),
                     child: Text(
                       valueOrDefault<String>(
-                        widget!.userDocument?.description,
+                        widget.userDocument?.description,
                         'Sem informação',
                       ),
                       style: FlutterFlowTheme.of(context).bodyMedium.override(
@@ -174,7 +170,7 @@ class _UserProfileDescriptionWidgetState
                         0.0),
                     child: Text(
                       valueOrDefault<String>(
-                        widget!.userDocument?.location?.city,
+                        widget.userDocument?.location.city,
                         'Sem informação',
                       ),
                       style: FlutterFlowTheme.of(context).bodyMedium.override(
@@ -187,10 +183,10 @@ class _UserProfileDescriptionWidgetState
               ],
             ),
           ),
-          if (widget!.userDocument?.type != UserType.Buyer)
+          if (widget.userDocument?.type != UserType.Buyer)
             StreamBuilder<List<ArtistRecord>>(
               stream: queryArtistRecord(
-                parent: widget!.userDocument?.reference,
+                parent: widget.userDocument?.reference,
                 singleRecord: true,
               ),
               builder: (context, snapshot) {
@@ -271,10 +267,9 @@ class _UserProfileDescriptionWidgetState
                                         (containerArtistRecord?.reference !=
                                                     null) &&
                                                 (containerArtistRecord!
-                                                        .musicStyles.length >=
-                                                    1)
-                                            ? containerArtistRecord?.musicStyles
-                                                ?.map((e) => e.id)
+                                                        .musicStyles.isNotEmpty)
+                                            ? containerArtistRecord.musicStyles
+                                                .map((e) => e.id)
                                                 .toList()
                                             : ([""])),
                               ),
@@ -298,7 +293,7 @@ class _UserProfileDescriptionWidgetState
                                     listViewMusicStylesRecordList =
                                     snapshot.data!;
                                 if (listViewMusicStylesRecordList.isEmpty) {
-                                  return Container(
+                                  return SizedBox(
                                     width:
                                         MediaQuery.sizeOf(context).width * 1.0,
                                     child: NoInformationTextWidget(),
@@ -399,10 +394,9 @@ class _UserProfileDescriptionWidgetState
                                         (containerArtistRecord?.reference !=
                                                     null) &&
                                                 (containerArtistRecord!
-                                                        .instruments.length >=
-                                                    1)
-                                            ? containerArtistRecord?.instruments
-                                                ?.map((e) => e.id)
+                                                        .instruments.isNotEmpty)
+                                            ? containerArtistRecord.instruments
+                                                .map((e) => e.id)
                                                 .toList()
                                             : ([""])),
                               ),
@@ -522,7 +516,7 @@ class _UserProfileDescriptionWidgetState
                               builder: (context) {
                                 final repertoireItem = containerArtistRecord
                                         ?.repertoire
-                                        ?.toList() ??
+                                        .toList() ??
                                     [];
                                 if (repertoireItem.isEmpty) {
                                   return NoInformationTextWidget();

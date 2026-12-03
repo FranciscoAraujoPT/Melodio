@@ -1,18 +1,13 @@
 import '/backend/backend.dart';
-import '/backend/schema/structs/index.dart';
 import '/components/chat/edit_proposal/edit_proposal_widget.dart';
 import '/components/empty_states/empty_state_no_users/empty_state_no_users_widget.dart';
 import '/flutter_flow/flutter_flow_icon_button.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
-import 'dart:ui';
 import 'dart:async';
-import '/backend/api/firestore.dart';
 import 'package:auto_size_text/auto_size_text.dart';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
 import 'proposal_model.dart';
 export 'proposal_model.dart';
 
@@ -169,7 +164,7 @@ class _ProposalWidgetState extends State<ProposalWidget> {
                           builder: (context) {
                             return Padding(
                               padding: MediaQuery.viewInsetsOf(context),
-                              child: Container(
+                              child: SizedBox(
                                 height: MediaQuery.sizeOf(context).height * 1.0,
                                 child: EditProposalWidget(
                                   existingAd: _model.proposalChosen,
@@ -212,7 +207,7 @@ class _ProposalWidgetState extends State<ProposalWidget> {
                   ),
                   Builder(
                     builder: (context) {
-                      final user = widget!.usersRef!.toList();
+                      final user = widget.usersRef!.toList();
 
                       return ListView.builder(
                         padding: EdgeInsets.zero,
@@ -312,14 +307,14 @@ class _ProposalWidgetState extends State<ProposalWidget> {
                                                           AdvertisementRecord>>()
                                                     ..complete(
                                                         queryAdvertisementRecordOnce(
-                                                      queryBuilder: (advertisementRecord) =>
-                                                          advertisementRecord.whereIn(
-                                                              'uid',
-                                                              containerBuyerRecord
-                                                                  ?.advertisements
-                                                                  ?.map((e) =>
-                                                                      e.id)
-                                                                  .toList()),
+                                                      queryBuilder:
+                                                          (advertisementRecord) =>
+                                                              advertisementRecord
+                                                                  .where(
+                                                                      // Ads never had `uid` set, so this list was always empty: use the author.
+                                                                      'user',
+                                                                      isEqualTo:
+                                                                          userItem),
                                                     )))
                                               .future,
                                           builder: (context, snapshot) {
@@ -348,7 +343,7 @@ class _ProposalWidgetState extends State<ProposalWidget> {
                                             if (listViewAdvertisementRecordList
                                                 .isEmpty) {
                                               return Center(
-                                                child: Container(
+                                                child: SizedBox(
                                                   width: double.infinity,
                                                   height: double.infinity,
                                                   child:
@@ -606,7 +601,7 @@ class _ProposalWidgetState extends State<ProposalWidget> {
                             Navigator.pop(context, _model.finalProposal);
                           },
                     text: _model.finalProposal != null
-                        ? 'Enviar Proposta de ${_model.finalProposal?.suggestedPrice?.toString()}€'
+                        ? 'Enviar Proposta de ${_model.finalProposal?.suggestedPrice.toString()}€'
                         : 'Escolhe primeiro uma proposta',
                     options: FFButtonOptions(
                       width: double.infinity,

@@ -1,17 +1,16 @@
 // Automatic FlutterFlow imports
 import '/backend/backend.dart';
-import '/backend/schema/structs/index.dart';
-import '/backend/schema/enums/enums.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
-import '/flutter_flow/flutter_flow_util.dart';
-import 'index.dart'; // Imports other custom widgets
-import '/custom_code/actions/index.dart'; // Imports custom actions
-import '/flutter_flow/custom_functions.dart'; // Imports custom functions
+// Imports other custom widgets
+// Imports custom actions
+// Imports custom functions
 import 'package:flutter/material.dart' hide RepeatMode;
 // Begin custom widget code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
 import 'package:better_player_plus/better_player_plus.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
+import '/flutter_flow/flutter_flow_video_player.dart';
 import '/pages/account/profile/profile_widget.dart';
 
 class VideoFeed extends StatefulWidget {
@@ -22,13 +21,13 @@ class VideoFeed extends StatefulWidget {
   final int batchSize;
 
   const VideoFeed({
-    Key? key,
+    super.key,
     required this.loadMoreVideos,
     this.emptyStateBuilder,
     this.width,
     this.height,
     this.batchSize = 5,
-  }) : super(key: key);
+  });
 
   @override
   _VideoFeedState createState() => _VideoFeedState();
@@ -81,9 +80,15 @@ class _VideoFeedState extends State<VideoFeed> {
 
   void _initController(int index, PostRecord post) {
     if (index < 0 || index >= _posts.length) return;
+    // better_player has no web support (videos stayed black): the web build
+    // uses FlutterFlowVideoPlayer instead, which needs no controller here.
+    if (kIsWeb) {
+      _loadingStates[index] = false;
+      return;
+    }
     if (_controllers[index] != null) return;
 
-    final videoList = post.mediaContent?.videos ?? [];
+    final videoList = post.mediaContent.videos ?? [];
     if (videoList.isEmpty) return;
 
     final video = videoList.firstWhere(
@@ -205,7 +210,7 @@ class _VideoFeedState extends State<VideoFeed> {
                 Icon(Icons.video_library, size: 60, color: Colors.white54),
                 SizedBox(height: 16),
                 Text(
-                  'No videos available',
+                  'Ainda não há vídeos.',
                   style: TextStyle(color: Colors.white54, fontSize: 18),
                 ),
               ],
@@ -224,8 +229,9 @@ class _VideoFeedState extends State<VideoFeed> {
         scrollDirection: Axis.vertical,
         itemCount: _posts.length + 1,
         onPageChanged: (index) {
-          if (index < _posts.length - 1)
+          if (index < _posts.length - 1) {
             _initController(index + 1, _posts[index + 1]);
+          }
           _playController(index);
           _disposeController(index - 2);
           if (index >= _posts.length - 2) _loadMore();
@@ -239,12 +245,13 @@ class _VideoFeedState extends State<VideoFeed> {
 
           final post = _posts[index];
           final controller = _controllers[index];
-          if (controller == null)
+          if (controller == null && !kIsWeb) {
             return const Center(child: CircularProgressIndicator());
+          }
 
-          final video = post.mediaContent!.videos.firstWhere(
+          final video = post.mediaContent.videos.firstWhere(
             (v) => v.order == 0,
-            orElse: () => post.mediaContent!.videos.first,
+            orElse: () => post.mediaContent.videos.first,
           );
           final pos = video.position ??
               MediaPositionStruct(offsetX: 0, offsetY: 0, scale: 1.0);
@@ -282,10 +289,19 @@ class _VideoFeedState extends State<VideoFeed> {
                             child: SizedBox(
                               width: screenWidth - horizontalPadding,
                               height: screenHeight - verticalPadding,
-                              child: BetterPlayer(
-                                controller: controller,
-                                key: ValueKey("player_$index"),
-                              ),
+                              child: kIsWeb
+                                  ? FlutterFlowVideoPlayer(
+                                      key: ValueKey('player_$index'),
+                                      path: video.videoUrl,
+                                      autoPlay: true,
+                                      looping: true,
+                                      showControls: false,
+                                      allowFullScreen: false,
+                                    )
+                                  : BetterPlayer(
+                                      controller: controller!,
+                                      key: ValueKey("player_$index"),
+                                    ),
                             ),
                           ),
                         ),
@@ -324,7 +340,7 @@ class _VideoFeedState extends State<VideoFeed> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                                '${user.displayName} • ${user.location?.city ?? ''}',
+                                '${user.displayName} • ${user.location.city ?? ''}',
                                 style: const TextStyle(
                                   color: Colors.white,
                                   fontSize: 26,

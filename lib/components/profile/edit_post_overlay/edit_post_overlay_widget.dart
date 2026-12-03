@@ -3,15 +3,10 @@ import '/backend/backend.dart';
 import '/components/profile/delete_post_overlay/delete_post_overlay_widget.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
-import '/flutter_flow/flutter_flow_widgets.dart';
-import 'dart:ui';
 import '/index.dart';
-import '/backend/api/firestore.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
 import 'edit_post_overlay_model.dart';
 export 'edit_post_overlay_model.dart';
 
@@ -21,7 +16,7 @@ class EditPostOverlayWidget extends StatefulWidget {
     bool? isAds,
     this.postRef,
     this.adRef,
-  }) : this.isAds = isAds ?? false;
+  }) : isAds = isAds ?? false;
 
   final bool isAds;
   final DocumentReference? postRef;
@@ -71,10 +66,14 @@ class _EditPostOverlayWidgetState extends State<EditPostOverlayWidget> {
           mainAxisSize: MainAxisSize.max,
           mainAxisAlignment: MainAxisAlignment.start,
           children: [
-            Icon(
-              Icons.keyboard_arrow_down_rounded,
-              color: FlutterFlowTheme.of(context).primary,
-              size: 48.0,
+            IconButton(
+              tooltip: 'Fechar',
+              onPressed: () => Navigator.pop(context),
+              icon: Icon(
+                Icons.keyboard_arrow_down_rounded,
+                color: FlutterFlowTheme.of(context).primary,
+                size: 48.0,
+              ),
             ),
             Expanded(
               child: Padding(
@@ -106,7 +105,7 @@ class _EditPostOverlayWidgetState extends State<EditPostOverlayWidget> {
                         hoverColor: Colors.transparent,
                         highlightColor: Colors.transparent,
                         onTap: () async {
-                          if (widget!.isAds == true) {
+                          if (widget.isAds == true) {
                             _model.buyerPost = await queryBuyerRecordOnce(
                               parent: currentUserReference,
                               singleRecord: true,
@@ -116,7 +115,7 @@ class _EditPostOverlayWidgetState extends State<EditPostOverlayWidget> {
                               CreateAdWidget.routeName,
                               queryParameters: {
                                 'ad': serializeParam(
-                                  widget!.adRef,
+                                  widget.adRef,
                                   ParamType.DocumentReference,
                                 ),
                               }.withoutNulls,
@@ -140,7 +139,7 @@ class _EditPostOverlayWidgetState extends State<EditPostOverlayWidget> {
                               CreatePostWidget.routeName,
                               queryParameters: {
                                 'postToBeEdit': serializeParam(
-                                  widget!.postRef,
+                                  widget.postRef,
                                   ParamType.DocumentReference,
                                 ),
                               }.withoutNulls,
@@ -208,12 +207,12 @@ class _EditPostOverlayWidgetState extends State<EditPostOverlayWidget> {
                         hoverColor: Colors.transparent,
                         highlightColor: Colors.transparent,
                         onTap: () async {
-                          if (widget!.isAds == true) {
+                          if (widget.isAds == true) {
                             context.pushNamed(
                               PremiumPostWidget.routeName,
                               queryParameters: {
                                 'adRef': serializeParam(
-                                  widget!.adRef,
+                                  widget.adRef,
                                   ParamType.DocumentReference,
                                 ),
                                 'isAds': serializeParam(
@@ -236,7 +235,7 @@ class _EditPostOverlayWidgetState extends State<EditPostOverlayWidget> {
                               PremiumPostWidget.routeName,
                               queryParameters: {
                                 'postRef': serializeParam(
-                                  widget!.postRef,
+                                  widget.postRef,
                                   ParamType.DocumentReference,
                                 ),
                                 'isAds': serializeParam(
@@ -314,13 +313,13 @@ class _EditPostOverlayWidgetState extends State<EditPostOverlayWidget> {
                             builder: (context) {
                               return Padding(
                                 padding: MediaQuery.viewInsetsOf(context),
-                                child: Container(
+                                child: SizedBox(
                                   height:
                                       MediaQuery.sizeOf(context).height * 1.0,
                                   child: DeletePostOverlayWidget(
-                                    isAds: widget!.isAds,
-                                    postRef: widget!.postRef,
-                                    asRef: widget!.adRef,
+                                    isAds: widget.isAds,
+                                    postRef: widget.postRef,
+                                    asRef: widget.adRef,
                                   ),
                                 ),
                               );

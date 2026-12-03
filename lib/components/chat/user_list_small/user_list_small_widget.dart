@@ -2,13 +2,9 @@ import '/auth/api_auth/auth_util.dart';
 import '/backend/backend.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
-import '/flutter_flow/flutter_flow_widgets.dart';
-import 'dart:ui';
 import '/index.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
 import 'user_list_small_model.dart';
 export 'user_list_small_model.dart';
 
@@ -53,11 +49,17 @@ class _UserListSmallWidgetState extends State<UserListSmallWidget> {
     return MouseRegion(
       opaque: false,
       cursor: MouseCursor.defer ?? MouseCursor.defer,
+      onEnter: ((event) async {
+        safeSetState(() => _model.iuserHovered = true);
+      }),
+      onExit: ((event) async {
+        safeSetState(() => _model.iuserHovered = false);
+      }),
       child: AnimatedContainer(
         duration: Duration(milliseconds: 150),
         curve: Curves.easeInOut,
         decoration: BoxDecoration(
-          color: _model.iuserHovered!
+          color: _model.iuserHovered
               ? FlutterFlowTheme.of(context).primaryBackground
               : FlutterFlowTheme.of(context).secondaryBackground,
           borderRadius: BorderRadius.circular(12.0),
@@ -80,7 +82,7 @@ class _UserListSmallWidgetState extends State<UserListSmallWidget> {
                     ProfileWidget.routeName,
                     queryParameters: {
                       'userRef': serializeParam(
-                        widget!.userRef?.reference,
+                        widget.userRef?.reference,
                         ParamType.DocumentReference,
                       ),
                     }.withoutNulls,
@@ -106,8 +108,8 @@ class _UserListSmallWidgetState extends State<UserListSmallWidget> {
                   ),
                   child: Builder(
                     builder: (context) {
-                      if (widget!.userRef?.photoUrl != null &&
-                          widget!.userRef?.photoUrl != '') {
+                      if (widget.userRef?.photoUrl != null &&
+                          widget.userRef?.photoUrl != '') {
                         return Padding(
                           padding: EdgeInsets.all(2.0),
                           child: ClipRRect(
@@ -115,7 +117,7 @@ class _UserListSmallWidgetState extends State<UserListSmallWidget> {
                             child: CachedNetworkImage(
                               fadeInDuration: Duration(milliseconds: 200),
                               fadeOutDuration: Duration(milliseconds: 200),
-                              imageUrl: widget!.userRef!.photoUrl,
+                              imageUrl: widget.userRef!.photoUrl,
                               width: 44.0,
                               height: 44.0,
                               fit: BoxFit.cover,
@@ -136,7 +138,7 @@ class _UserListSmallWidgetState extends State<UserListSmallWidget> {
                             alignment: AlignmentDirectional(0.0, 0.0),
                             child: Text(
                               valueOrDefault<String>(
-                                widget!.userRef?.displayName,
+                                widget.userRef?.displayName,
                                 'A',
                               ).maybeHandleOverflow(
                                 maxChars: 1,
@@ -167,8 +169,8 @@ class _UserListSmallWidgetState extends State<UserListSmallWidget> {
                     children: [
                       Text(
                         valueOrDefault<String>(
-                          widget!.userRef?.displayName,
-                          'Ghost User',
+                          widget.userRef?.displayName,
+                          'Utilizador removido',
                         ),
                         style: FlutterFlowTheme.of(context).bodyMedium.override(
                               fontFamily: 'Poppins',
@@ -181,7 +183,7 @@ class _UserListSmallWidgetState extends State<UserListSmallWidget> {
                             EdgeInsetsDirectional.fromSTEB(0.0, 4.0, 0.0, 0.0),
                         child: Text(
                           valueOrDefault<String>(
-                            widget!.userRef?.location?.city,
+                            widget.userRef?.location.city,
                             '--',
                           ),
                           style:
@@ -196,7 +198,7 @@ class _UserListSmallWidgetState extends State<UserListSmallWidget> {
                   ),
                 ),
               ),
-              if (currentUserReference == widget!.userRef?.reference)
+              if (currentUserReference == widget.userRef?.reference)
                 Container(
                   height: 32.0,
                   decoration: BoxDecoration(
@@ -229,12 +231,6 @@ class _UserListSmallWidgetState extends State<UserListSmallWidget> {
           ),
         ),
       ),
-      onEnter: ((event) async {
-        safeSetState(() => _model.iuserHovered = true);
-      }),
-      onExit: ((event) async {
-        safeSetState(() => _model.iuserHovered = false);
-      }),
     );
   }
 }

@@ -1,14 +1,10 @@
 import '/backend/backend.dart';
-import '/backend/schema/structs/index.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
-import 'dart:ui';
 import 'package:easy_debounce/easy_debounce.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
 import 'edit_proposal_model.dart';
 export 'edit_proposal_model.dart';
 
@@ -39,12 +35,12 @@ class _EditProposalWidgetState extends State<EditProposalWidget> {
     _model = createModel(context, () => EditProposalModel());
 
     _model.titleTextController ??= TextEditingController(
-        text: widget!.existingAd != null ? widget!.existingAd?.title : '');
+        text: widget.existingAd != null ? widget.existingAd?.title : '');
     _model.titleFocusNode ??= FocusNode();
 
     _model.priceTextController ??= TextEditingController(
-        text: widget!.existingAd != null
-            ? widget!.existingAd?.price?.toString()
+        text: widget.existingAd != null
+            ? widget.existingAd?.price.toString()
             : '');
     _model.priceFocusNode ??= FocusNode();
   }
@@ -106,10 +102,10 @@ class _EditProposalWidgetState extends State<EditProposalWidget> {
               ),
               Text(
                 valueOrDefault<String>(
-                  widget!.existingAd != null
+                  widget.existingAd != null
                       ? 'Editar Anúncio'
-                      : 'Criar Anúncio',
-                  'Criar Anúncio',
+                      : 'Criar proposta',
+                  'Criar proposta',
                 ),
                 style: FlutterFlowTheme.of(context).bodyMedium.override(
                       fontFamily: 'Poppins',
@@ -160,7 +156,7 @@ class _EditProposalWidgetState extends State<EditProposalWidget> {
                             MediaQuery.sizeOf(context).height * 0.05,
                             0.0,
                           )),
-                      child: Container(
+                      child: SizedBox(
                         width: MediaQuery.sizeOf(context).width * 0.6,
                         child: TextFormField(
                           controller: _model.titleTextController,
@@ -172,7 +168,7 @@ class _EditProposalWidgetState extends State<EditProposalWidget> {
                           ),
                           autofocus: false,
                           textInputAction: TextInputAction.next,
-                          readOnly: widget!.existingAd != null,
+                          readOnly: widget.existingAd != null,
                           obscureText: false,
                           decoration: InputDecoration(
                             isDense: true,
@@ -219,7 +215,7 @@ class _EditProposalWidgetState extends State<EditProposalWidget> {
                             filled: true,
                             fillColor:
                                 FlutterFlowTheme.of(context).primaryBackground,
-                            suffixIcon: !(widget!.existingAd != null) &&
+                            suffixIcon: !(widget.existingAd != null) &&
                                     _model.titleTextController!.text.isNotEmpty
                                 ? InkWell(
                                     onTap: () async {
@@ -287,7 +283,7 @@ class _EditProposalWidgetState extends State<EditProposalWidget> {
                             MediaQuery.sizeOf(context).height * 0.05,
                             0.0,
                           )),
-                      child: Container(
+                      child: SizedBox(
                         width: MediaQuery.sizeOf(context).width * 0.6,
                         child: TextFormField(
                           controller: _model.priceTextController,
@@ -397,7 +393,7 @@ class _EditProposalWidgetState extends State<EditProposalWidget> {
                     Navigator.pop(
                         context,
                         ProposalStruct(
-                          ad: widget!.existingAd?.reference,
+                          ad: widget.existingAd?.reference,
                           suggestedPrice:
                               double.tryParse(_model.priceTextController.text),
                           suggestedTitle: _model.titleTextController.text,

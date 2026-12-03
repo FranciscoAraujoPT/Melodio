@@ -3,8 +3,8 @@ import '/backend/api/api_client.dart';
 /// Server-side calls that used to be Firebase Cloud Functions, now endpoints
 /// of the Melodio API:
 ///   Stripe                  -> POST /v1/stripe/call
-///   initStripePayment       -> POST /v1/stripe/payment-sheet (live keys)
-///   initStripeTestPayment   -> POST /v1/stripe/payment-sheet (test keys)
+///   stripePaymentSheet      -> POST /v1/stripe/payment-sheet {product, target}
+///   stripeConfirm           -> POST /v1/stripe/confirm {paymentId}
 ///
 /// A failed call returns the error body when there is one (e.g.
 /// {success: false, error: ...}) or an empty map, unless [throwErrors] is set.
@@ -16,8 +16,8 @@ Future<Map<String, dynamic>> makeCloudCall(
 }) async {
   final (String path, Map<String, dynamic> body) = switch (callName) {
     'Stripe' => ('/v1/stripe/call', input),
-    'initStripePayment' => ('/v1/stripe/payment-sheet', {...input, 'live': true}),
-    'initStripeTestPayment' => ('/v1/stripe/payment-sheet', {...input, 'live': false}),
+    'stripePaymentSheet' => ('/v1/stripe/payment-sheet', input),
+    'stripeConfirm' => ('/v1/stripe/confirm', input),
     _ => throw ArgumentError('Unknown server call "$callName"'),
   };
   try {

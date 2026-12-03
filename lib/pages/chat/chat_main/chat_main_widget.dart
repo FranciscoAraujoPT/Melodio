@@ -4,13 +4,9 @@ import '/components/empty_states/empty_state_no_messages/empty_state_no_messages
 import '/flutter_flow/flutter_flow_icon_button.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
-import '/flutter_flow/flutter_flow_widgets.dart';
-import 'dart:ui';
 import '/index.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
 import 'chat_main_model.dart';
 export 'chat_main_model.dart';
 
@@ -139,7 +135,7 @@ class _ChatMainWidgetState extends State<ChatMainWidget> {
                         MediaQuery.sizeOf(context).height * 0.025,
                         0.0,
                       )),
-                  child: Container(
+                  child: SizedBox(
                     width: double.infinity,
                     child: TextFormField(
                       controller: _model.textController,
@@ -234,11 +230,16 @@ class _ChatMainWidgetState extends State<ChatMainWidget> {
                           ),
                         );
                       }
-                      List<ChatsRecord> listViewChatsRecordList =
-                          snapshot.data!;
+                      // Archived conversations are hidden; when all are,
+                      // show the empty state instead of a blank list.
+                      List<ChatsRecord> listViewChatsRecordList = snapshot
+                          .data!
+                          .where((c) =>
+                              c.activeUsers.contains(currentUserReference))
+                          .toList();
                       if (listViewChatsRecordList.isEmpty) {
                         return Center(
-                          child: Container(
+                          child: SizedBox(
                             width: MediaQuery.sizeOf(context).width * 1.0,
                             height: double.infinity,
                             child: EmptyStateNoMessagesWidget(),
@@ -490,7 +491,7 @@ class _ChatMainWidgetState extends State<ChatMainWidget> {
                                                                           String>(
                                                                         rowUserRecord
                                                                             .displayName,
-                                                                        'Ghost User',
+                                                                        'Utilizador removido',
                                                                       ),
                                                                       textAlign:
                                                                           TextAlign
@@ -658,7 +659,7 @@ class _ChatMainWidgetState extends State<ChatMainWidget> {
                                                                   0.0,
                                                                   0.0,
                                                                   8.0),
-                                                      child: Container(
+                                                      child: SizedBox(
                                                         width: 44.0,
                                                         height: 54.0,
                                                         child: Stack(
@@ -732,8 +733,6 @@ class _ChatMainWidgetState extends State<ChatMainWidget> {
                                                                       builder:
                                                                           (context) {
                                                                         if (containerUserRecord.photoUrl !=
-                                                                                null &&
-                                                                            containerUserRecord.photoUrl !=
                                                                                 '') {
                                                                           return Padding(
                                                                             padding:
@@ -821,8 +820,6 @@ class _ChatMainWidgetState extends State<ChatMainWidget> {
                                                                   builder:
                                                                       (context) {
                                                                     if (rowUserRecord.photoUrl !=
-                                                                            null &&
-                                                                        rowUserRecord.photoUrl !=
                                                                             '') {
                                                                       return Padding(
                                                                         padding:
@@ -929,7 +926,7 @@ class _ChatMainWidgetState extends State<ChatMainWidget> {
                                                                             12.0,
                                                                             0.0),
                                                                     child: Text(
-                                                                      'Group Chat',
+                                                                      'Conversa de grupo',
                                                                       textAlign:
                                                                           TextAlign
                                                                               .start,
@@ -972,7 +969,7 @@ class _ChatMainWidgetState extends State<ChatMainWidget> {
                                                                     String>(
                                                                   listViewChatsRecord
                                                                       .lastMessage,
-                                                                  'No messages yet.',
+                                                                  'Ainda não há mensagens.',
                                                                 ),
                                                                 textAlign:
                                                                     TextAlign

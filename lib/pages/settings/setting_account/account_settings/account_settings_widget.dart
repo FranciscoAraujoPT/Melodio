@@ -1,22 +1,15 @@
 import '/auth/api_auth/auth_util.dart';
-import '/backend/api_requests/api_calls.dart';
 import '/backend/backend.dart';
+import '/backend/stripe/stripe_connect.dart';
 import '/components/settings/delete_account/delete_account_widget.dart';
 import '/components/settings/log_out/log_out_widget.dart';
 import '/flutter_flow/flutter_flow_animations.dart';
 import '/flutter_flow/flutter_flow_icon_button.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
-import '/flutter_flow/flutter_flow_widgets.dart';
-import 'dart:math';
-import 'dart:ui';
 import '/index.dart';
-import '/backend/api/firestore.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/scheduler.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
 import 'account_settings_model.dart';
 export 'account_settings_model.dart';
 
@@ -84,7 +77,7 @@ class _AccountSettingsWidgetState extends State<AccountSettingsWidget>
         backgroundColor: FlutterFlowTheme.of(context).primaryBackground,
         body: SafeArea(
           top: true,
-          child: Container(
+          child: SizedBox(
             width: MediaQuery.sizeOf(context).width * 1.0,
             height: MediaQuery.sizeOf(context).height * 1.0,
             child: Stack(
@@ -253,7 +246,7 @@ class _AccountSettingsWidgetState extends State<AccountSettingsWidget>
                                           child: Text(
                                             valueOrDefault<String>(
                                               currentUserEmail,
-                                              'Error',
+                                              'Erro',
                                             ),
                                             style: FlutterFlowTheme.of(context)
                                                 .bodyMedium
@@ -498,227 +491,8 @@ class _AccountSettingsWidgetState extends State<AccountSettingsWidget>
                                       hoverColor: Colors.transparent,
                                       highlightColor: Colors.transparent,
                                       onTap: () async {
-                                        if (containerArtistRecord
-                                                    ?.stripeAccountID ==
-                                                null ||
-                                            containerArtistRecord
-                                                    ?.stripeAccountID ==
-                                                '') {
-                                          _model.accountCreated =
-                                              await StripeGroup.accountCall
-                                                  .call(
-                                            businessType: 'individual',
-                                            type: 'express',
-                                            country: 'PT',
-                                            email: currentUserEmail,
-                                          );
-
-                                          if ((_model
-                                                  .accountCreated?.succeeded ??
-                                              true)) {
-                                            await containerArtistRecord!
-                                                .reference
-                                                .update(createArtistRecordData(
-                                              stripeAccountID:
-                                                  StripeGroup.accountCall.id(
-                                                (_model.accountCreated
-                                                        ?.jsonBody ??
-                                                    ''),
-                                              ),
-                                            ));
-                                            _model.id =
-                                                StripeGroup.accountCall.id(
-                                              (_model.accountCreated
-                                                      ?.jsonBody ??
-                                                  ''),
-                                            );
-                                            safeSetState(() {});
-                                            _model.createAccountLink =
-                                                await StripeGroup
-                                                    .createAccountLinkCall
-                                                    .call(
-                                              account:
-                                                  StripeGroup.accountCall.id(
-                                                (_model.accountCreated
-                                                        ?.jsonBody ??
-                                                    ''),
-                                              ),
-                                              type: 'account_onboarding',
-                                              refreshUrl:
-                                                  'https://example.com/refresh',
-                                              returnUrl:
-                                                  'https://example.com/return',
-                                            );
-
-                                            if ((_model.createAccountLink
-                                                    ?.succeeded ??
-                                                true)) {
-                                              await containerArtistRecord!
-                                                  .reference
-                                                  .update(
-                                                      createArtistRecordData(
-                                                stripeChargesEnable: true,
-                                              ));
-                                              await launchURL(StripeGroup
-                                                  .createAccountLinkCall
-                                                  .url(
-                                                (_model.createAccountLink
-                                                        ?.jsonBody ??
-                                                    ''),
-                                              )!);
-                                              await showDialog(
-                                                context: context,
-                                                builder: (alertDialogContext) {
-                                                  return AlertDialog(
-                                                    title: Text('Sucess'),
-                                                    content: Text(
-                                                        'You have now a stripe account'),
-                                                    actions: [
-                                                      TextButton(
-                                                        onPressed: () =>
-                                                            Navigator.pop(
-                                                                alertDialogContext),
-                                                        child: Text('Ok'),
-                                                      ),
-                                                    ],
-                                                  );
-                                                },
-                                              );
-                                            } else {
-                                              await showDialog(
-                                                context: context,
-                                                builder: (alertDialogContext) {
-                                                  return AlertDialog(
-                                                    title: Text('Error'),
-                                                    content: Text(
-                                                        'Some error happen when linking the account'),
-                                                    actions: [
-                                                      TextButton(
-                                                        onPressed: () =>
-                                                            Navigator.pop(
-                                                                alertDialogContext),
-                                                        child: Text('Ok'),
-                                                      ),
-                                                    ],
-                                                  );
-                                                },
-                                              );
-                                            }
-                                          } else {
-                                            await showDialog(
-                                              context: context,
-                                              builder: (alertDialogContext) {
-                                                return AlertDialog(
-                                                  title: Text('Error'),
-                                                  content: Text(
-                                                      'Some error occur when creating the account.'),
-                                                  actions: [
-                                                    TextButton(
-                                                      onPressed: () =>
-                                                          Navigator.pop(
-                                                              alertDialogContext),
-                                                      child: Text('Ok'),
-                                                    ),
-                                                  ],
-                                                );
-                                              },
-                                            );
-                                          }
-                                        } else {
-                                          if (containerArtistRecord
-                                                  ?.stripeChargesEnable ==
-                                              true) {
-                                            await showDialog(
-                                              context: context,
-                                              builder: (alertDialogContext) {
-                                                return AlertDialog(
-                                                  title: Text('error'),
-                                                  content: Text(
-                                                      'you have an account alredy'),
-                                                  actions: [
-                                                    TextButton(
-                                                      onPressed: () =>
-                                                          Navigator.pop(
-                                                              alertDialogContext),
-                                                      child: Text('Ok'),
-                                                    ),
-                                                  ],
-                                                );
-                                              },
-                                            );
-                                          } else {
-                                            _model.createAccountLink2 =
-                                                await StripeGroup
-                                                    .createAccountLinkCall
-                                                    .call(
-                                              account: containerArtistRecord
-                                                  ?.stripeAccountID,
-                                              type: 'account_onboarding',
-                                              refreshUrl:
-                                                  'https://example.com/refresh',
-                                              returnUrl:
-                                                  'https://example.com/return',
-                                            );
-
-                                            if ((_model.createAccountLink2
-                                                    ?.succeeded ??
-                                                true)) {
-                                              await containerArtistRecord!
-                                                  .reference
-                                                  .update(
-                                                      createArtistRecordData(
-                                                stripeChargesEnable: true,
-                                              ));
-                                              await launchURL(StripeGroup
-                                                  .createAccountLinkCall
-                                                  .url(
-                                                (_model.createAccountLink2
-                                                        ?.jsonBody ??
-                                                    ''),
-                                              )!);
-                                              await showDialog(
-                                                context: context,
-                                                builder: (alertDialogContext) {
-                                                  return AlertDialog(
-                                                    title: Text('Sucess'),
-                                                    content: Text(
-                                                        'You have now a stripe account'),
-                                                    actions: [
-                                                      TextButton(
-                                                        onPressed: () =>
-                                                            Navigator.pop(
-                                                                alertDialogContext),
-                                                        child: Text('Ok'),
-                                                      ),
-                                                    ],
-                                                  );
-                                                },
-                                              );
-                                            } else {
-                                              await showDialog(
-                                                context: context,
-                                                builder: (alertDialogContext) {
-                                                  return AlertDialog(
-                                                    title: Text('Error'),
-                                                    content: Text(
-                                                        'Some error happen when linking the account'),
-                                                    actions: [
-                                                      TextButton(
-                                                        onPressed: () =>
-                                                            Navigator.pop(
-                                                                alertDialogContext),
-                                                        child: Text('Ok'),
-                                                      ),
-                                                    ],
-                                                  );
-                                                },
-                                              );
-                                            }
-                                          }
-                                        }
-
-                                        safeSetState(() {});
-                                      },
+                                  await openStripeOnboarding(context);
+                                },
                                       child: Container(
                                         width:
                                             MediaQuery.sizeOf(context).width *
@@ -844,8 +618,8 @@ class _AccountSettingsWidgetState extends State<AccountSettingsWidget>
                                                   onChanged: (newValue) async {
                                                     safeSetState(() =>
                                                         _model.switchValue1 =
-                                                            newValue!);
-                                                    if (newValue!) {
+                                                            newValue);
+                                                    if (newValue) {
                                                       await currentUserReference!
                                                           .update(
                                                               createUserRecordData(
@@ -913,106 +687,9 @@ class _AccountSettingsWidgetState extends State<AccountSettingsWidget>
                                   ),
                                 ),
                               ),
-                              Container(
-                                width: MediaQuery.sizeOf(context).width * 1.0,
-                                decoration: BoxDecoration(),
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.max,
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Padding(
-                                      padding: EdgeInsetsDirectional.fromSTEB(
-                                          valueOrDefault<double>(
-                                            MediaQuery.sizeOf(context).width *
-                                                0.1,
-                                            0.0,
-                                          ),
-                                          0.0,
-                                          0.0,
-                                          0.0),
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.max,
-                                        children: [
-                                          Text(
-                                            'Acesso a localização',
-                                            style: FlutterFlowTheme.of(context)
-                                                .bodyMedium
-                                                .override(
-                                                  fontFamily: 'Poppins',
-                                                  color: FlutterFlowTheme.of(
-                                                          context)
-                                                      .primary,
-                                                  fontSize: 16.0,
-                                                  letterSpacing: 0.0,
-                                                  fontWeight: FontWeight.w600,
-                                                ),
-                                          ),
-                                          Padding(
-                                            padding:
-                                                EdgeInsetsDirectional.fromSTEB(
-                                                    valueOrDefault<double>(
-                                                      MediaQuery.sizeOf(context)
-                                                              .width *
-                                                          0.025,
-                                                      0.0,
-                                                    ),
-                                                    0.0,
-                                                    0.0,
-                                                    0.0),
-                                            child: Switch.adaptive(
-                                              value: _model.switchValue2!,
-                                              onChanged: (newValue) async {
-                                                safeSetState(() => _model
-                                                    .switchValue2 = newValue!);
-                                              },
-                                              activeColor: Color(0xFF8DC6BF),
-                                              activeTrackColor:
-                                                  Color(0xFFFCBC65),
-                                              inactiveTrackColor:
-                                                  FlutterFlowTheme.of(context)
-                                                      .alternate,
-                                              inactiveThumbColor:
-                                                  Color(0xFF8DC6BF),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    Padding(
-                                      padding: EdgeInsetsDirectional.fromSTEB(
-                                          valueOrDefault<double>(
-                                            MediaQuery.sizeOf(context).width *
-                                                0.1,
-                                            0.0,
-                                          ),
-                                          valueOrDefault<double>(
-                                            MediaQuery.sizeOf(context).height *
-                                                0.02,
-                                            0.0,
-                                          ),
-                                          0.0,
-                                          valueOrDefault<double>(
-                                            MediaQuery.sizeOf(context).height *
-                                                0.02,
-                                            0.0,
-                                          )),
-                                      child: Text(
-                                        'Permitir o acesso à minha localização enquanto utilizo a Melodio',
-                                        style: FlutterFlowTheme.of(context)
-                                            .bodyMedium
-                                            .override(
-                                              fontFamily: 'Poppins',
-                                              letterSpacing: 0.0,
-                                            ),
-                                      ),
-                                    ),
-                                    Divider(
-                                      thickness: 4.0,
-                                      color: Color(0x668DC6BF),
-                                    ),
-                                  ],
-                                ),
-                              ),
+                              // The "Acesso à localização" switch was removed: it only
+                              // changed on screen and the app never used it.
+
                               InkWell(
                                 splashColor: Colors.transparent,
                                 focusColor: Colors.transparent,
@@ -1034,7 +711,7 @@ class _AccountSettingsWidgetState extends State<AccountSettingsWidget>
                                         child: Padding(
                                           padding:
                                               MediaQuery.viewInsetsOf(context),
-                                          child: Container(
+                                          child: SizedBox(
                                             height: MediaQuery.sizeOf(context)
                                                     .height *
                                                 1.0,
@@ -1123,7 +800,7 @@ class _AccountSettingsWidgetState extends State<AccountSettingsWidget>
                                           child: Padding(
                                             padding: MediaQuery.viewInsetsOf(
                                                 context),
-                                            child: Container(
+                                            child: SizedBox(
                                               height: MediaQuery.sizeOf(context)
                                                       .height *
                                                   1.0,

@@ -14,6 +14,7 @@ let eva: Session;
 
 const stripeCalls: { method: string; url: string; body: string; headers: Record<string, unknown> }[] = [];
 let fakeStripe: FastifyInstance;
+let fakePaymentStatus = 'requires_payment_method';
 
 async function startFakeStripe() {
   fakeStripe = Fastify();
@@ -40,6 +41,8 @@ async function startFakeStripe() {
   fakeStripe.post('/v1/ephemeral_keys', async () => ({ secret: 'ek_secret' }));
   fakeStripe.post('/v1/payment_intents', async () => ({ id: 'pi_1', client_secret: 'pi_1_secret' }));
   fakeStripe.post('/v1/accounts', async () => ({ id: 'acct_42', object: 'account' }));
+  fakeStripe.get('/v1/payment_intents/:id', async () => ({ id: 'pi_1', status: fakePaymentStatus }));
+  fakeStripe.get('/v1/accounts/:id', async () => ({ id: 'acct_42', charges_enabled: true }));
   await fakeStripe.listen({ port: 0, host: '127.0.0.1' });
   return `http://127.0.0.1:${(fakeStripe.server.address() as AddressInfo).port}`;
 }
@@ -48,7 +51,13 @@ before(async () => {
   const stripeBase = await startFakeStripe();
   env = await startTestEnv(5498, {
     maxUploadBytes: 1024,
-    stripe: { liveSecretKey: '', testSecretKey: 'sk_test_fake', connectMode: 'test', apiBase: stripeBase },
+    stripe: {
+      liveSecretKey: '',
+      testSecretKey: 'sk_test_fake',
+      mode: 'test',
+      webhookSecret: 'whsec_test',
+      apiBase: stripeBase,
+    },
   });
   ana = await signup(env, 'ana@example.com');
   rui = await signup(env, 'rui@example.com');
@@ -76,8 +85,19 @@ describe('files', () => {
     const path = `users/${ana.uid}/uploads/1700000000_0.png`;
     const r = await upload(ana, path, 'hello-png-bytes');
     assert.equal(r.status, 200, JSON.stringify(r.body));
-    assert.equal(r.body.url, `${env.baseUrl}/v1/files/${path}`);
+    assert.match(r.body.url, new RegExp(`^${env.baseUrl}/v1/files/${path}\\?t=[\\w-]{32}$`));
     assert.equal(r.body.size, 15);
+
+    // Without the signed token the file is not served (unless you own it).
+    let denied = await fetch(`${env.baseUrl}/v1/files/${path}`);
+    assert.equal(denied.status, 403);
+    denied = await fetch(`${r.body.url.slice(0, -4)}AAAA`);
+    assert.equal(denied.status, 403);
+    const own = await fetch(`${env.baseUrl}/v1/files/${path}`, {
+      headers: { authorization: `Bearer ${ana.token}` },
+    });
+    assert.equal(own.status, 200);
+    assert.equal(own.headers.get('x-content-type-options'), 'nosniff');
 
     let res = await fetch(r.body.url);
     assert.equal(res.status, 200);
@@ -110,9 +130,9 @@ describe('files', () => {
   it('rejects bad paths and files over the size limit', async () => {
     let r = await upload(ana, 'thumbnails/..%2F..%2Fescape.png', 'x');
     assert.equal(r.status, 400);
-    r = await upload(ana, 'thumbnails/big.bin', Buffer.alloc(2048), 'application/octet-stream');
+    r = await upload(ana, 'thumbnails/big.png', Buffer.alloc(2048));
     assert.equal(r.status, 413);
-    const res = await fetch(`${env.baseUrl}/v1/files/thumbnails/big.bin`);
+    const res = await fetch(`${env.baseUrl}/v1/files/thumbnails/big.png`);
     assert.equal(res.status, 404);
   });
 });
@@ -243,47 +263,82 @@ describe('realtime', () => {
 // ------------------------------------------------------------ stripe
 
 describe('stripe', () => {
-  it('creates a PaymentSheet payment like the old Firebase function', async () => {
+  let postPath = '';
+
+  it('charges the server price for a post and only applies it once Stripe confirms', async () => {
+    const post = await call(env, ana, 'POST', '/v1/collections/Post', {
+      data: { title: 'Para destacar', user: ref(`User/${ana.uid}`) },
+    });
+    postPath = post.body.path;
     const r = await call(env, ana, 'POST', '/v1/stripe/payment-sheet', {
-      amount: 499,
-      currency: 'EUR',
-      description: 'Post premium',
+      product: 'post_premium',
+      target: postPath,
+      amount: 1, // ignored: the server decides the price
     });
     assert.equal(r.status, 200, JSON.stringify(r.body));
-    assert.deepEqual(r.body, {
-      success: true,
-      paymentId: 'pi_1',
-      paymentIntent: 'pi_1_secret',
-      ephemeralKey: 'ek_secret',
-      customer: 'cus_123',
-    });
+    assert.equal(r.body.paymentId, 'pi_1');
+    assert.equal(r.body.amount, 699);
     const intent = stripeCalls.find((c) => c.url === '/v1/payment_intents')!;
-    assert.match(intent.body, /amount=499/);
+    assert.match(intent.body, /amount=699/);
     assert.match(intent.body, /currency=eur/);
     assert.equal(intent.headers['stripe-version'], '2020-08-27');
-    // Defaults to the signed-in user's email.
     assert.ok(stripeCalls.some((c) => c.url.startsWith('/v1/customers?') && c.url.includes('ana%40example.com')));
+
+    // Not paid yet: nothing changes.
+    let c = await call(env, ana, 'POST', '/v1/stripe/confirm', { paymentId: 'pi_1' });
+    assert.deepEqual(c.body, { applied: false, status: 'requires_payment_method' });
+    let doc = await call(env, ana, 'GET', `/v1/docs/${postPath}`);
+    assert.equal(doc.body.doc.data.isPremium, undefined);
+
+    fakePaymentStatus = 'succeeded';
+    c = await call(env, ana, 'POST', '/v1/stripe/confirm', { paymentId: 'pi_1' });
+    assert.deepEqual(c.body, { applied: true });
+    doc = await call(env, ana, 'GET', `/v1/docs/${postPath}`);
+    assert.equal(doc.body.doc.data.isPremium, true);
+    const days = (Date.parse(doc.body.doc.data.premiumDateEnd.$ts) - Date.now()) / 86_400_000;
+    assert.ok(days > 29.9 && days < 30.1, `premium for ${days} days`);
   });
 
-  it('validates input, requires auth and reports missing live keys', async () => {
-    let r = await call(env, ana, 'POST', '/v1/stripe/payment-sheet', { amount: 4.99, currency: 'eur' });
+  it("won't sell other people's posts or unknown products, and needs a login", async () => {
+    let r = await call(env, rui, 'POST', '/v1/stripe/payment-sheet', { product: 'post_basic', target: postPath });
+    assert.equal(r.status, 403);
+    r = await call(env, ana, 'POST', '/v1/stripe/payment-sheet', { product: 'free', target: postPath });
     assert.equal(r.status, 400);
-    r = await call(env, null, 'POST', '/v1/stripe/payment-sheet', { amount: 499, currency: 'eur' });
+    r = await call(env, null, 'POST', '/v1/stripe/payment-sheet', { product: 'post_basic', target: postPath });
     assert.equal(r.status, 401);
-    r = await call(env, ana, 'POST', '/v1/stripe/payment-sheet', { amount: 499, currency: 'eur', live: true });
-    assert.equal(r.status, 503);
+    // Someone else can't confirm Ana's payment.
+    r = await call(env, rui, 'POST', '/v1/stripe/confirm', { paymentId: 'pi_1' });
+    assert.equal(r.status, 404);
   });
 
-  it('proxies the private Stripe Connect calls', async () => {
-    let r = await call(env, ana, 'POST', '/v1/stripe/call', {
+  it('limits Stripe Connect calls to the artist\u2019s own account', async () => {
+    let r = await call(env, ana, 'POST', '/v1/stripe/call', { callName: 'AccountCall', variables: { country: 'PT' } });
+    assert.equal(r.status, 403, 'not an artist yet');
+    await call(env, ana, 'PUT', `/v1/docs/User/${ana.uid}/Artist/main`, { data: { instruments: [] } });
+    r = await call(env, ana, 'POST', '/v1/stripe/call', {
       callName: 'AccountCall',
       variables: { type: 'express', country: 'PT', email: 'ana@example.com' },
     });
     assert.equal(r.status, 200);
-    assert.equal(r.body.statusCode, 200);
     assert.equal(r.body.body.id, 'acct_42');
-    const acc = stripeCalls.find((c) => c.url === '/v1/accounts')!;
-    assert.match(acc.body, /country=PT/);
+    assert.match(stripeCalls.find((c) => c.url === '/v1/accounts')!.body, /country=PT/);
+    const artist = await call(env, ana, 'GET', `/v1/docs/User/${ana.uid}/Artist/main`);
+    assert.equal(artist.body.doc.data.stripeAccountID, 'acct_42', 'stored by the server');
+
+    // The app can't write the account id itself...
+    r = await call(env, ana, 'PATCH', `/v1/docs/User/${ana.uid}/Artist/main`, { data: { stripeAccountID: 'acct_x' } });
+    assert.equal(r.status, 403);
+    // ...nor look at someone else's account.
+    r = await call(env, rui, 'POST', '/v1/stripe/call', {
+      callName: 'RetriveAccountInformationCall',
+      variables: { accountID: 'acct_42' },
+    });
+    assert.equal(r.status, 403);
+    r = await call(env, ana, 'POST', '/v1/stripe/call', {
+      callName: 'RetriveAccountInformationCall',
+      variables: { accountID: 'acct_42' },
+    });
+    assert.equal(r.status, 200);
 
     r = await call(env, ana, 'POST', '/v1/stripe/call', { callName: 'DropTables', variables: {} });
     assert.equal(r.status, 400);

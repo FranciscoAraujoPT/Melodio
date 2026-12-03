@@ -8,6 +8,9 @@ import { parseHashConfig } from '../src/migration/hash-config.ts';
 import { importFirebase, UNOWNED } from '../src/migration/import.ts';
 import type { FirebaseSource, SourceDoc, SourceFile, SourceUser } from '../src/migration/source.ts';
 import { call, startTestEnv, type TestEnv } from './helpers.ts';
+import { fileUrlFor } from '../src/routes/files.ts';
+
+const SECRET = 'test-secret-test-secret-test-secret';
 
 // Official test vector of Firebase's modified scrypt (github.com/firebase/scrypt).
 const HASH_CONFIG = {
@@ -184,7 +187,12 @@ describe('firebase scrypt', () => {
 });
 
 describe('import', () => {
-  const opts = () => ({ publicUrl: 'http://192.168.1.10:8080/', filesDir, hashConfig: HASH_CONFIG });
+  const opts = () => ({
+    publicUrl: 'http://192.168.1.10:8080/',
+    filesDir,
+    fileSecret: SECRET,
+    hashConfig: HASH_CONFIG,
+  });
 
   it('dry run reports without writing anything', async () => {
     const source = fakeSource();
@@ -232,7 +240,10 @@ describe('import', () => {
     assert.deepEqual(user.location.latlng, { $geo: { lat: 41.15, lng: -8.61 } });
     assert.deepEqual(user.favourites, [{ $ref: 'Post/p1' }]);
     assert.equal(user.visibility, true);
-    assert.equal(user.photo_url, `http://192.168.1.10:8080/v1/files/users/${ANA}/uploads/avatar.png`);
+    assert.equal(
+      user.photo_url,
+      fileUrlFor('http://192.168.1.10:8080', SECRET, `users/${ANA}/uploads/avatar.png`),
+    );
     assert.equal(r.body.doc.createTime, '2025-01-01T00:00:00.000Z');
 
     r = await call(env, session, 'GET', '/v1/docs/Post/p1');
@@ -240,7 +251,7 @@ describe('import', () => {
     assert.equal(r.body.doc.data.isPremium__invalid, 'maybe');
     assert.equal(
       r.body.doc.data.mediaContent.images[0].imageUrl,
-      'http://192.168.1.10:8080/v1/files/posts/p1/photo.jpg',
+      fileUrlFor('http://192.168.1.10:8080', SECRET, 'posts/p1/photo.jpg'),
     );
 
     r = await call(env, session, 'POST', '/v1/query', {
@@ -250,7 +261,7 @@ describe('import', () => {
     assert.equal(r.body.docs.length, 1);
 
     // Files are served, and owned by whoever the documents say.
-    const res = await fetch(`${env.baseUrl}/v1/files/posts/p1/photo.jpg`);
+    const res = await fetch(fileUrlFor(env.baseUrl, SECRET, 'posts/p1/photo.jpg'));
     assert.equal(await res.text(), 'photo-bytes');
     const owners = await env.db.query('SELECT path, owner_uid FROM files ORDER BY path');
     assert.deepEqual(

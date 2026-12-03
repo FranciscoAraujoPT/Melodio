@@ -1,27 +1,20 @@
 import '/auth/api_auth/auth_util.dart';
+import '/app_config.dart';
 import '/backend/backend.dart';
-import '/backend/schema/structs/index.dart';
+import '/backend/schema/enums/enums.dart';
 import '/flutter_flow/flutter_flow_animations.dart';
 import '/flutter_flow/flutter_flow_icon_button.dart';
 import '/flutter_flow/flutter_flow_place_picker.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
-import '/flutter_flow/place.dart';
-import 'dart:io';
-import 'dart:math';
-import 'dart:ui';
 import '/index.dart';
-import '/backend/api/firestore.dart';
 import 'package:collection/collection.dart';
 import 'package:easy_debounce/easy_debounce.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
 import 'create_ad_model.dart';
 export 'create_ad_model.dart';
 
@@ -55,9 +48,9 @@ class _CreateAdWidgetState extends State<CreateAdWidget>
 
     // On page load action.
     SchedulerBinding.instance.addPostFrameCallback((_) async {
-      if (widget!.ad != null) {
+      if (widget.ad != null) {
         _model.adDocument =
-            await AdvertisementRecord.getDocumentOnce(widget!.ad!);
+            await AdvertisementRecord.getDocumentOnce(widget.ad!);
         _model.dateIntial = _model.adDocument?.dateInitial;
         _model.dateFinal = _model.adDocument?.dateFinal;
         _model.location = _model.adDocument?.location;
@@ -74,7 +67,7 @@ class _CreateAdWidgetState extends State<CreateAdWidget>
     _model.descriptionFocusNode ??= FocusNode();
 
     _model.priceTextController ??=
-        TextEditingController(text: _model.adDocument?.price?.toString());
+        TextEditingController(text: _model.adDocument?.price.toString());
     _model.priceFocusNode ??= FocusNode();
 
     animationsMap.addAll({
@@ -215,7 +208,7 @@ class _CreateAdWidgetState extends State<CreateAdWidget>
                                                 0.05,
                                             0.0,
                                           )),
-                                      child: Container(
+                                      child: SizedBox(
                                         width:
                                             MediaQuery.sizeOf(context).width *
                                                 0.8,
@@ -371,7 +364,7 @@ class _CreateAdWidgetState extends State<CreateAdWidget>
                                                 0.05,
                                             0.0,
                                           )),
-                                      child: Container(
+                                      child: SizedBox(
                                         width:
                                             MediaQuery.sizeOf(context).width *
                                                 0.8,
@@ -526,16 +519,16 @@ class _CreateAdWidgetState extends State<CreateAdWidget>
                                         )),
                                     child: FlutterFlowPlacePicker(
                                       iOSGoogleMapsApiKey:
-                                          'AIzaSyDtfrG3DVezLbJt2vELUEQmEjJBRAst0TI',
+                                          googleMapsKeyIos,
                                       androidGoogleMapsApiKey:
-                                          'AIzaSyBqnCBTuBKseg7LDd04JPxXABKUUM6zkI0',
+                                          googleMapsKeyAndroid,
                                       webGoogleMapsApiKey:
-                                          'AIzaSyAMpVykc7HEWGk_MsNtJ3PNmhDkmcCT-tI',
+                                          googleMapsKeyWeb,
                                       onSelect: (place) async {
                                         safeSetState(() =>
                                             _model.placePickerValue = place);
                                       },
-                                      defaultText: 'Select Location',
+                                      defaultText: 'Escolher localização',
                                       icon: Icon(
                                         Icons.place,
                                         color: FlutterFlowTheme.of(context)
@@ -628,7 +621,7 @@ class _CreateAdWidgetState extends State<CreateAdWidget>
                                                     )),
                                             child: FFButtonWidget(
                                               onPressed: () async {
-                                                final _datePicked1Date =
+                                                final datePicked1Date =
                                                     await showDatePicker(
                                                   context: context,
                                                   initialDate:
@@ -639,9 +632,9 @@ class _CreateAdWidgetState extends State<CreateAdWidget>
                                                   lastDate: DateTime(2050),
                                                 );
 
-                                                TimeOfDay? _datePicked1Time;
-                                                if (_datePicked1Date != null) {
-                                                  _datePicked1Time =
+                                                TimeOfDay? datePicked1Time;
+                                                if (datePicked1Date != null) {
+                                                  datePicked1Time =
                                                       await showTimePicker(
                                                     context: context,
                                                     initialTime:
@@ -650,16 +643,16 @@ class _CreateAdWidgetState extends State<CreateAdWidget>
                                                   );
                                                 }
 
-                                                if (_datePicked1Date != null &&
-                                                    _datePicked1Time != null) {
+                                                if (datePicked1Date != null &&
+                                                    datePicked1Time != null) {
                                                   safeSetState(() {
                                                     _model.datePicked1 =
                                                         DateTime(
-                                                      _datePicked1Date.year,
-                                                      _datePicked1Date.month,
-                                                      _datePicked1Date.day,
-                                                      _datePicked1Time!.hour,
-                                                      _datePicked1Time.minute,
+                                                      datePicked1Date.year,
+                                                      datePicked1Date.month,
+                                                      datePicked1Date.day,
+                                                      datePicked1Time!.hour,
+                                                      datePicked1Time.minute,
                                                     );
                                                   });
                                                 } else if (_model.datePicked1 !=
@@ -768,7 +761,7 @@ class _CreateAdWidgetState extends State<CreateAdWidget>
                                                     )),
                                             child: FFButtonWidget(
                                               onPressed: () async {
-                                                final _datePicked2Date =
+                                                final datePicked2Date =
                                                     await showDatePicker(
                                                   context: context,
                                                   initialDate:
@@ -779,9 +772,9 @@ class _CreateAdWidgetState extends State<CreateAdWidget>
                                                   lastDate: DateTime(2050),
                                                 );
 
-                                                TimeOfDay? _datePicked2Time;
-                                                if (_datePicked2Date != null) {
-                                                  _datePicked2Time =
+                                                TimeOfDay? datePicked2Time;
+                                                if (datePicked2Date != null) {
+                                                  datePicked2Time =
                                                       await showTimePicker(
                                                     context: context,
                                                     initialTime:
@@ -790,16 +783,16 @@ class _CreateAdWidgetState extends State<CreateAdWidget>
                                                   );
                                                 }
 
-                                                if (_datePicked2Date != null &&
-                                                    _datePicked2Time != null) {
+                                                if (datePicked2Date != null &&
+                                                    datePicked2Time != null) {
                                                   safeSetState(() {
                                                     _model.datePicked2 =
                                                         DateTime(
-                                                      _datePicked2Date.year,
-                                                      _datePicked2Date.month,
-                                                      _datePicked2Date.day,
-                                                      _datePicked2Time!.hour,
-                                                      _datePicked2Time.minute,
+                                                      datePicked2Date.year,
+                                                      datePicked2Date.month,
+                                                      datePicked2Date.day,
+                                                      datePicked2Time!.hour,
+                                                      datePicked2Time.minute,
                                                     );
                                                   });
                                                 } else if (_model.datePicked2 !=
@@ -900,7 +893,7 @@ class _CreateAdWidgetState extends State<CreateAdWidget>
                                                 0.05,
                                             0.0,
                                           )),
-                                      child: Container(
+                                      child: SizedBox(
                                         width:
                                             MediaQuery.sizeOf(context).width *
                                                 0.8,
@@ -1122,8 +1115,8 @@ class _CreateAdWidgetState extends State<CreateAdWidget>
                                       parent: currentUserReference,
                                       singleRecord: true,
                                     ).then((s) => s.firstOrNull);
-                                    if (widget!.ad != null) {
-                                      await widget!.ad!
+                                    if (widget.ad != null) {
+                                      await widget.ad!
                                           .update(createAdvertisementRecordData(
                                         title: _model.titleTextController.text,
                                         description: _model
@@ -1140,10 +1133,19 @@ class _CreateAdWidgetState extends State<CreateAdWidget>
                                       ));
                                       context.safePop();
                                     } else {
+                                      // Someone who publishes both posts and ads is both
+                                      // a musician and a promoter: the profile then
+                                      // shows posts, ads and info.
+                                      if (currentUserDocument?.type == UserType.Artist) {
+                                        await currentUserReference!.update(
+                                            createUserRecordData(
+                                                type: UserType.Both));
+                                      }
                                       var advertisementRecordReference =
                                           AdvertisementRecord.collection.doc();
                                       await advertisementRecordReference
                                           .set(createAdvertisementRecordData(
+                                        uid: advertisementRecordReference.id,
                                         title: _model.titleTextController.text,
                                         description: _model
                                             .descriptionTextController.text,

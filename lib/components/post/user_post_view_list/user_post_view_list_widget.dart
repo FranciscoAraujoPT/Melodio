@@ -3,12 +3,8 @@ import '/components/post/user_post_view/user_post_view_widget.dart';
 import '/flutter_flow/flutter_flow_icon_button.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
-import '/flutter_flow/flutter_flow_widgets.dart';
-import 'dart:ui';
 import '/custom_code/widgets/index.dart' as custom_widgets;
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
 import 'user_post_view_list_model.dart';
 export 'user_post_view_list_model.dart';
 
@@ -17,7 +13,7 @@ class UserPostViewListWidget extends StatefulWidget {
     super.key,
     required this.postsDocuments,
     int? postIndex,
-  }) : this.postIndex = postIndex ?? 0;
+  }) : postIndex = postIndex ?? 0;
 
   final List<PostRecord>? postsDocuments;
   final int postIndex;
@@ -105,17 +101,17 @@ class _UserPostViewListWidgetState extends State<UserPostViewListWidget> {
               ],
             ),
             Expanded(
-              child: Container(
+              child: SizedBox(
                 width: MediaQuery.sizeOf(context).width * 1.0,
                 height: MediaQuery.sizeOf(context).height * 0.8,
                 child: custom_widgets.CustomIndexedListView(
                   width: MediaQuery.sizeOf(context).width * 1.0,
                   height: MediaQuery.sizeOf(context).height * 0.8,
                   initialIndex: valueOrDefault<int>(
-                    widget!.postIndex,
+                    widget.postIndex,
                     0,
                   ),
-                  items: widget!.postsDocuments!,
+                  items: widget.postsDocuments!,
                   itemBuilder: (PostRecord post) => UserPostViewWidget(
                     postDocument: post,
                   ),

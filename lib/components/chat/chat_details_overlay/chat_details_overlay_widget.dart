@@ -7,11 +7,7 @@ import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
 import 'dart:ui';
 import '/index.dart';
-import '/backend/api/firestore.dart';
-import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
 import 'chat_details_overlay_model.dart';
 export 'chat_details_overlay_model.dart';
 
@@ -88,7 +84,7 @@ class _ChatDetailsOverlayWidgetState extends State<ChatDetailsOverlayWidget> {
                           padding: EdgeInsetsDirectional.fromSTEB(
                               16.0, 0.0, 0.0, 0.0),
                           child: Text(
-                            'Chat Details',
+                            'Detalhes da conversa',
                             style: FlutterFlowTheme.of(context)
                                 .headlineSmall
                                 .override(
@@ -120,39 +116,9 @@ class _ChatDetailsOverlayWidgetState extends State<ChatDetailsOverlayWidget> {
                     ),
                     Padding(
                       padding:
-                          EdgeInsetsDirectional.fromSTEB(16.0, 4.0, 0.0, 4.0),
-                      child: RichText(
-                        textScaler: MediaQuery.of(context).textScaler,
-                        text: TextSpan(
-                          children: [
-                            TextSpan(
-                              text: 'Group Chat ID: ',
-                              style: TextStyle(),
-                            ),
-                            TextSpan(
-                              text: valueOrDefault<String>(
-                                widget!.chatRef?.groupChatId?.toString(),
-                                '--',
-                              ),
-                              style: TextStyle(
-                                color: FlutterFlowTheme.of(context).primary,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            )
-                          ],
-                          style:
-                              FlutterFlowTheme.of(context).labelMedium.override(
-                                    fontFamily: 'Poppins',
-                                    letterSpacing: 0.0,
-                                  ),
-                        ),
-                      ),
-                    ),
-                    Padding(
-                      padding:
                           EdgeInsetsDirectional.fromSTEB(16.0, 8.0, 0.0, 0.0),
                       child: Text(
-                        'In this chat',
+                        'Nesta conversa',
                         style:
                             FlutterFlowTheme.of(context).labelMedium.override(
                                   fontFamily: 'Poppins',
@@ -167,7 +133,7 @@ class _ChatDetailsOverlayWidgetState extends State<ChatDetailsOverlayWidget> {
                         child: Builder(
                           builder: (context) {
                             final chatUsers =
-                                widget!.chatRef?.activeUsers?.toList() ?? [];
+                                widget.chatRef?.activeUsers.toList() ?? [];
 
                             return ListView.separated(
                               padding: EdgeInsets.zero,
@@ -246,7 +212,7 @@ class _ChatDetailsOverlayWidgetState extends State<ChatDetailsOverlayWidget> {
                               updateCallback: () => safeSetState(() {}),
                               updateOnChange: true,
                               child: DeleteDialogWidget(
-                                chatList: widget!.chatRef,
+                                chatList: widget.chatRef,
                                 action: () async {
                                   Navigator.pop(context);
 
@@ -254,12 +220,12 @@ class _ChatDetailsOverlayWidgetState extends State<ChatDetailsOverlayWidget> {
                                     ChatInviteUsersWidget.routeName,
                                     queryParameters: {
                                       'chatRef': serializeParam(
-                                        widget!.chatRef,
+                                        widget.chatRef,
                                         ParamType.Document,
                                       ),
                                     }.withoutNulls,
                                     extra: <String, dynamic>{
-                                      'chatRef': widget!.chatRef,
+                                      'chatRef': widget.chatRef,
                                       '__transition_info__': TransitionInfo(
                                         hasTransition: true,
                                         transitionType:
@@ -270,11 +236,11 @@ class _ChatDetailsOverlayWidgetState extends State<ChatDetailsOverlayWidget> {
                                   );
                                 },
                                 deleteAction: () async {
-                                  await widget!.chatRef!.reference.delete();
+                                  await widget.chatRef!.reference.delete();
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     SnackBar(
                                       content: Text(
-                                        'You have successfully deleted a chat!',
+                                        'Conversa arquivada.',
                                         style: FlutterFlowTheme.of(context)
                                             .titleSmall
                                             .override(
@@ -316,7 +282,7 @@ class _ChatDetailsOverlayWidgetState extends State<ChatDetailsOverlayWidget> {
                         onPressed: () async {
                           Navigator.pop(context);
                         },
-                        text: 'Close',
+                        text: 'Fechar',
                         options: FFButtonOptions(
                           width: double.infinity,
                           height: 52.0,

@@ -4,15 +4,9 @@ import '/flutter_flow/flutter_flow_google_map.dart';
 import '/flutter_flow/flutter_flow_icon_button.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
-import '/flutter_flow/flutter_flow_widgets.dart';
-import 'dart:math';
-import 'dart:ui';
 import 'package:flutter/material.dart';
-import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
 import 'buyer_ad_model.dart';
 export 'buyer_ad_model.dart';
 
@@ -46,32 +40,32 @@ class _BuyerAdWidgetState extends State<BuyerAdWidget>
 
     _model.descriptionTextController ??= TextEditingController(
         text: valueOrDefault<String>(
-      widget!.ad?.description,
-      'Error',
+      widget.ad?.description,
+      'Erro',
     ));
     _model.descriptionFocusNode ??= FocusNode();
 
     _model.dateBeginTextController ??= TextEditingController(
         text: valueOrDefault<String>(
-      dateTimeFormat("d/M H:mm", widget!.ad?.dateInitial),
-      'Error',
+      dateTimeFormat("d/M H:mm", widget.ad?.dateInitial),
+      'Erro',
     ));
     _model.dateBeginFocusNode ??= FocusNode();
 
     _model.dateEndTextController ??= TextEditingController(
         text: valueOrDefault<String>(
-      dateTimeFormat("d/M H:mm", widget!.ad?.dateFinal),
-      'Error',
+      dateTimeFormat("d/M H:mm", widget.ad?.dateFinal),
+      'Erro',
     ));
     _model.dateEndFocusNode ??= FocusNode();
 
     _model.priceTextController ??= TextEditingController(
         text: valueOrDefault<String>(
       '${valueOrDefault<String>(
-        widget!.ad?.price?.toString(),
-        'Error',
+        widget.ad?.price.toString(),
+        'Erro',
       )}€',
-      'Error',
+      'Erro',
     ));
     _model.priceFocusNode ??= FocusNode();
 
@@ -146,8 +140,8 @@ class _BuyerAdWidgetState extends State<BuyerAdWidget>
                 ),
                 Text(
                   valueOrDefault<String>(
-                    widget!.ad?.title,
-                    'Error',
+                    widget.ad?.title,
+                    'Erro',
                   ),
                   style: FlutterFlowTheme.of(context).bodyMedium.override(
                         fontFamily: 'Poppins',
@@ -218,7 +212,7 @@ class _BuyerAdWidgetState extends State<BuyerAdWidget>
                                                 0.05,
                                             0.0,
                                           )),
-                                      child: Container(
+                                      child: SizedBox(
                                         width:
                                             MediaQuery.sizeOf(context).width *
                                                 0.8,
@@ -368,8 +362,8 @@ class _BuyerAdWidgetState extends State<BuyerAdWidget>
                                         ),
                                       ),
                                       child: Builder(builder: (context) {
-                                        final _googleMapMarker =
-                                            widget!.ad?.location?.latlng;
+                                        final googleMapMarker =
+                                            widget.ad?.location.latlng;
                                         return FlutterFlowGoogleMap(
                                           controller:
                                               _model.googleMapsController,
@@ -377,12 +371,12 @@ class _BuyerAdWidgetState extends State<BuyerAdWidget>
                                               _model.googleMapsCenter = latLng,
                                           initialLocation:
                                               _model.googleMapsCenter ??=
-                                                  widget!.ad!.location.latlng!,
+                                                  widget.ad!.location.latlng!,
                                           markers: [
-                                            if (_googleMapMarker != null)
+                                            if (googleMapMarker != null)
                                               FlutterFlowMarker(
-                                                _googleMapMarker.serialize(),
-                                                _googleMapMarker,
+                                                googleMapMarker.serialize(),
+                                                googleMapMarker,
                                               ),
                                           ],
                                           markerColor: GoogleMarkerColor.cyan,
@@ -456,7 +450,7 @@ class _BuyerAdWidgetState extends State<BuyerAdWidget>
                                                   0.05,
                                               0.0,
                                             )),
-                                        child: Container(
+                                        child: SizedBox(
                                           width:
                                               MediaQuery.sizeOf(context).width *
                                                   0.35,
@@ -592,7 +586,7 @@ class _BuyerAdWidgetState extends State<BuyerAdWidget>
                                                   0.05,
                                               0.0,
                                             )),
-                                        child: Container(
+                                        child: SizedBox(
                                           width:
                                               MediaQuery.sizeOf(context).width *
                                                   0.35,
@@ -725,7 +719,7 @@ class _BuyerAdWidgetState extends State<BuyerAdWidget>
                                               0.05,
                                           0.0,
                                         )),
-                                    child: Container(
+                                    child: SizedBox(
                                       width: MediaQuery.sizeOf(context).width *
                                           0.8,
                                       child: TextFormField(

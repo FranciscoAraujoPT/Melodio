@@ -1,19 +1,8 @@
-import '/auth/api_auth/auth_util.dart';
 import '/backend/backend.dart';
-import '/flutter_flow/flutter_flow_icon_button.dart';
-import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
-import '/flutter_flow/flutter_flow_widgets.dart';
-import 'dart:ui';
 import '/index.dart';
 import 'login_widget.dart' show LoginWidget;
-import '/backend/api/firestore.dart';
-import 'package:collection/collection.dart';
-import 'package:easy_debounce/easy_debounce.dart';
-import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
 
 class LoginModel extends FlutterFlowModel<LoginWidget> {
   ///  State fields for stateful widgets in this page.
@@ -29,7 +18,7 @@ class LoginModel extends FlutterFlowModel<LoginWidget> {
     }
 
     if (!RegExp(kTextValidatorEmailRegex).hasMatch(val)) {
-      return 'Has to be a valid email address.';
+      return 'Introduz um email válido.';
     }
     return null;
   }
@@ -46,7 +35,7 @@ class LoginModel extends FlutterFlowModel<LoginWidget> {
     }
 
     if (val.length < 6) {
-      return 'A passowrd tem de ter no mínimo 6 characteres.';
+      return 'A password tem de ter pelo menos 6 caracteres.';
     }
 
     return null;

@@ -3,16 +3,10 @@ import '/backend/backend.dart';
 import '/flutter_flow/flutter_flow_animations.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
-import '/flutter_flow/flutter_flow_widgets.dart';
-import 'dart:math';
-import 'dart:ui';
 import '/index.dart';
-import '/backend/api/firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
 import 'delete_dialog_model.dart';
 export 'delete_dialog_model.dart';
 
@@ -86,6 +80,60 @@ class _DeleteDialogWidgetState extends State<DeleteDialogWidget>
     super.dispose();
   }
 
+  /// Hides the conversation for this user (others keep it).
+  /// It used to run on mouse hover instead of on tap.
+  Future<void> _leaveChat() async {
+    // newChatMessage
+
+    var chatMessagesRecordReference = ChatMessagesRecord.collection.doc();
+    await chatMessagesRecordReference.set(createChatMessagesRecordData(
+      user: currentUserReference,
+      chat: widget.chatList?.reference,
+      text: '$currentUserDisplayName saiu da conversa',
+      timestamp: getCurrentTimestamp,
+      isNotification: true,
+    ));
+    _model.newChat = ChatMessagesRecord.getDocumentFromData(
+        createChatMessagesRecordData(
+          user: currentUserReference,
+          chat: widget.chatList?.reference,
+          text: '$currentUserDisplayName saiu da conversa',
+          timestamp: getCurrentTimestamp,
+          isNotification: true,
+        ),
+        chatMessagesRecordReference);
+    // updateChatDocument
+
+    await widget.chatList!.reference.update({
+      ...createChatsRecordData(
+        lastMessageTime: getCurrentTimestamp,
+        lastMessageSentBy: currentUserReference,
+        lastMessage: _model.newChat?.text,
+      ),
+      ...mapToFirestore(
+        {
+          'last_message_seen_by': widget.chatList?.users
+              .where((e) => e == currentUserReference)
+              .toList(),
+          'activeUsers': FieldValue.arrayRemove([currentUserReference]),
+        },
+      ),
+    });
+
+    context.pushNamed(
+      ChatMainWidget.routeName,
+      extra: <String, dynamic>{
+        '__transition_info__': TransitionInfo(
+          hasTransition: true,
+          transitionType: PageTransitionType.fade,
+          duration: Duration(milliseconds: 0),
+        ),
+      },
+    );
+
+    safeSetState(() {});
+  }
+
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -111,7 +159,7 @@ class _DeleteDialogWidgetState extends State<DeleteDialogWidget>
                 Padding(
                   padding: EdgeInsetsDirectional.fromSTEB(12.0, 12.0, 0.0, 8.0),
                   child: Text(
-                    'Options',
+                    'Opções',
                     textAlign: TextAlign.start,
                     style: FlutterFlowTheme.of(context).labelMedium.override(
                           fontFamily: 'Poppins',
@@ -122,6 +170,12 @@ class _DeleteDialogWidgetState extends State<DeleteDialogWidget>
                 MouseRegion(
                   opaque: false,
                   cursor: MouseCursor.defer ?? MouseCursor.defer,
+                  onEnter: ((event) async {
+                    safeSetState(() => _model.mouseRegionHovered1 = true);
+                  }),
+                  onExit: ((event) async {
+                    safeSetState(() => _model.mouseRegionHovered1 = false);
+                  }),
                   child: InkWell(
                     splashColor: Colors.transparent,
                     focusColor: Colors.transparent,
@@ -135,7 +189,7 @@ class _DeleteDialogWidgetState extends State<DeleteDialogWidget>
                       curve: Curves.easeInOut,
                       width: double.infinity,
                       decoration: BoxDecoration(
-                        color: _model.mouseRegionHovered1!
+                        color: _model.mouseRegionHovered1
                             ? FlutterFlowTheme.of(context).primaryBackground
                             : FlutterFlowTheme.of(context).secondaryBackground,
                       ),
@@ -159,7 +213,7 @@ class _DeleteDialogWidgetState extends State<DeleteDialogWidget>
                                 padding: EdgeInsetsDirectional.fromSTEB(
                                     12.0, 0.0, 0.0, 0.0),
                                 child: Text(
-                                  'Invite Users',
+                                  'Convidar pessoas',
                                   style: FlutterFlowTheme.of(context)
                                       .bodyMedium
                                       .override(
@@ -174,14 +228,8 @@ class _DeleteDialogWidgetState extends State<DeleteDialogWidget>
                       ),
                     ),
                   ),
-                  onEnter: ((event) async {
-                    safeSetState(() => _model.mouseRegionHovered1 = true);
-                  }),
-                  onExit: ((event) async {
-                    safeSetState(() => _model.mouseRegionHovered1 = false);
-                  }),
                 ),
-                if (widget!.chatList?.userA == currentUserReference)
+                if (widget.chatList?.userA == currentUserReference)
                   Divider(
                     thickness: 1.0,
                     color: FlutterFlowTheme.of(context).alternate,
@@ -189,6 +237,12 @@ class _DeleteDialogWidgetState extends State<DeleteDialogWidget>
                 MouseRegion(
                   opaque: false,
                   cursor: MouseCursor.defer ?? MouseCursor.defer,
+                  onEnter: ((event) async {
+                    safeSetState(() => _model.mouseRegionHovered2 = true);
+                  }),
+                  onExit: ((event) async {
+                    safeSetState(() => _model.mouseRegionHovered2 = false);
+                  }),
                   child: InkWell(
                     splashColor: Colors.transparent,
                     focusColor: Colors.transparent,
@@ -203,7 +257,7 @@ class _DeleteDialogWidgetState extends State<DeleteDialogWidget>
                       curve: Curves.easeInOut,
                       width: double.infinity,
                       decoration: BoxDecoration(
-                        color: _model.mouseRegionHovered2!
+                        color: _model.mouseRegionHovered2
                             ? FlutterFlowTheme.of(context).primaryBackground
                             : FlutterFlowTheme.of(context).secondaryBackground,
                       ),
@@ -227,7 +281,7 @@ class _DeleteDialogWidgetState extends State<DeleteDialogWidget>
                                 padding: EdgeInsetsDirectional.fromSTEB(
                                     12.0, 0.0, 0.0, 0.0),
                                 child: Text(
-                                  'Delete Chat',
+                                  'Arquivar conversa',
                                   style: FlutterFlowTheme.of(context)
                                       .bodyMedium
                                       .override(
@@ -244,12 +298,6 @@ class _DeleteDialogWidgetState extends State<DeleteDialogWidget>
                       ),
                     ),
                   ),
-                  onEnter: ((event) async {
-                    safeSetState(() => _model.mouseRegionHovered2 = true);
-                  }),
-                  onExit: ((event) async {
-                    safeSetState(() => _model.mouseRegionHovered2 = false);
-                  }),
                 ),
                 if (_model.showDelete == true)
                   Divider(
@@ -260,133 +308,87 @@ class _DeleteDialogWidgetState extends State<DeleteDialogWidget>
                   MouseRegion(
                     opaque: false,
                     cursor: SystemMouseCursors.click ?? MouseCursor.defer,
-                    child: AnimatedContainer(
-                      duration: Duration(milliseconds: 200),
-                      curve: Curves.easeInOut,
-                      width: double.infinity,
-                      decoration: BoxDecoration(
-                        color: _model.mouseRegionHovered3!
-                            ? FlutterFlowTheme.of(context).primaryBackground
-                            : FlutterFlowTheme.of(context).secondaryBackground,
-                      ),
-                      child: Padding(
-                        padding:
-                            EdgeInsetsDirectional.fromSTEB(0.0, 8.0, 12.0, 8.0),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.max,
-                          children: [
-                            Expanded(
-                              child: Column(
-                                mainAxisSize: MainAxisSize.max,
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Padding(
-                                    padding: EdgeInsetsDirectional.fromSTEB(
-                                        12.0, 0.0, 0.0, 4.0),
-                                    child: Text(
-                                      'Confirm Delete',
-                                      textAlign: TextAlign.start,
-                                      style: FlutterFlowTheme.of(context)
-                                          .labelMedium
-                                          .override(
-                                            fontFamily: 'Poppins',
-                                            letterSpacing: 0.0,
-                                          ),
-                                    ),
-                                  ),
-                                  Padding(
-                                    padding: EdgeInsetsDirectional.fromSTEB(
-                                        12.0, 0.0, 0.0, 0.0),
-                                    child: Text(
-                                      'You can\'t undo this action.',
-                                      style: FlutterFlowTheme.of(context)
-                                          .bodyMedium
-                                          .override(
-                                            fontFamily: 'Poppins',
-                                            letterSpacing: 0.0,
-                                          ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            Padding(
-                              padding: EdgeInsetsDirectional.fromSTEB(
-                                  12.0, 0.0, 0.0, 0.0),
-                              child: Text(
-                                'Delete',
-                                style: FlutterFlowTheme.of(context)
-                                    .bodyMedium
-                                    .override(
-                                      fontFamily: 'Poppins',
-                                      color: FlutterFlowTheme.of(context).error,
-                                      letterSpacing: 0.0,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
                     onEnter: ((event) async {
                       safeSetState(() => _model.mouseRegionHovered3 = true);
-                      // newChatMessage
-
-                      var chatMessagesRecordReference =
-                          ChatMessagesRecord.collection.doc();
-                      await chatMessagesRecordReference
-                          .set(createChatMessagesRecordData(
-                        user: currentUserReference,
-                        chat: widget!.chatList?.reference,
-                        text: '${currentUserDisplayName} saiu da conversa',
-                        timestamp: getCurrentTimestamp,
-                        isNotification: true,
-                      ));
-                      _model.newChat = ChatMessagesRecord.getDocumentFromData(
-                          createChatMessagesRecordData(
-                            user: currentUserReference,
-                            chat: widget!.chatList?.reference,
-                            text: '${currentUserDisplayName} saiu da conversa',
-                            timestamp: getCurrentTimestamp,
-                            isNotification: true,
-                          ),
-                          chatMessagesRecordReference);
-                      // updateChatDocument
-
-                      await widget!.chatList!.reference.update({
-                        ...createChatsRecordData(
-                          lastMessageTime: getCurrentTimestamp,
-                          lastMessageSentBy: currentUserReference,
-                          lastMessage: _model.newChat?.text,
-                        ),
-                        ...mapToFirestore(
-                          {
-                            'last_message_seen_by': widget!.chatList?.users
-                                ?.where((e) => e == currentUserReference)
-                                .toList(),
-                            'activeUsers':
-                                FieldValue.arrayRemove([currentUserReference]),
-                          },
-                        ),
-                      });
-
-                      context.pushNamed(
-                        ChatMainWidget.routeName,
-                        extra: <String, dynamic>{
-                          '__transition_info__': TransitionInfo(
-                            hasTransition: true,
-                            transitionType: PageTransitionType.fade,
-                            duration: Duration(milliseconds: 0),
-                          ),
-                        },
-                      );
-
-                      safeSetState(() {});
                     }),
                     onExit: ((event) async {
                       safeSetState(() => _model.mouseRegionHovered3 = false);
                     }),
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: _leaveChat,
+                      child: AnimatedContainer(
+                        duration: Duration(milliseconds: 200),
+                        curve: Curves.easeInOut,
+                        width: double.infinity,
+                        decoration: BoxDecoration(
+                          color: _model.mouseRegionHovered3
+                              ? FlutterFlowTheme.of(context).primaryBackground
+                              : FlutterFlowTheme.of(context)
+                                  .secondaryBackground,
+                        ),
+                        child: Padding(
+                          padding: EdgeInsetsDirectional.fromSTEB(
+                              0.0, 8.0, 12.0, 8.0),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.max,
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.max,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Padding(
+                                      padding: EdgeInsetsDirectional.fromSTEB(
+                                          12.0, 0.0, 0.0, 4.0),
+                                      child: Text(
+                                        'Confirmar',
+                                        textAlign: TextAlign.start,
+                                        style: FlutterFlowTheme.of(context)
+                                            .labelMedium
+                                            .override(
+                                              fontFamily: 'Poppins',
+                                              letterSpacing: 0.0,
+                                            ),
+                                      ),
+                                    ),
+                                    Padding(
+                                      padding: EdgeInsetsDirectional.fromSTEB(
+                                          12.0, 0.0, 0.0, 0.0),
+                                      child: Text(
+                                        'A conversa deixa de aparecer na tua lista.',
+                                        style: FlutterFlowTheme.of(context)
+                                            .bodyMedium
+                                            .override(
+                                              fontFamily: 'Poppins',
+                                              letterSpacing: 0.0,
+                                            ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              Padding(
+                                padding: EdgeInsetsDirectional.fromSTEB(
+                                    12.0, 0.0, 0.0, 0.0),
+                                child: Text(
+                                  'Arquivar',
+                                  style: FlutterFlowTheme.of(context)
+                                      .bodyMedium
+                                      .override(
+                                        fontFamily: 'Poppins',
+                                        color:
+                                            FlutterFlowTheme.of(context).error,
+                                        letterSpacing: 0.0,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
                   ).animateOnPageLoad(
                       animationsMap['mouseRegionOnPageLoadAnimation']!),
               ],

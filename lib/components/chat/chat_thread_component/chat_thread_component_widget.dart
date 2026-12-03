@@ -1,6 +1,5 @@
 import '/auth/api_auth/auth_util.dart';
 import '/backend/backend.dart';
-import '/backend/schema/structs/index.dart';
 import '/components/chat/chat_annex_item/chat_annex_item_widget.dart';
 import '/components/chat/chat_thread_update/chat_thread_update_widget.dart';
 import '/components/empty_states/empty_state_no_chat_messages/empty_state_no_chat_messages_widget.dart';
@@ -9,17 +8,12 @@ import '/flutter_flow/flutter_flow_media_display.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_video_player.dart';
-import '/flutter_flow/flutter_flow_widgets.dart';
-import 'dart:ui';
 import '/custom_code/actions/index.dart' as actions;
-import '/backend/api/firestore.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:collection/collection.dart';
 import '/backend/storage/storage.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
 import 'chat_thread_component_model.dart';
 export 'chat_thread_component_model.dart';
 
@@ -88,7 +82,7 @@ class _ChatThreadComponentWidgetState extends State<ChatThreadComponentWidget> {
                   queryBuilder: (chatMessagesRecord) => chatMessagesRecord
                       .where(
                         'chat',
-                        isEqualTo: widget!.chatRef?.reference,
+                        isEqualTo: widget.chatRef?.reference,
                       )
                       .orderBy('timestamp', descending: true),
                   limit: 200,
@@ -101,9 +95,9 @@ class _ChatThreadComponentWidgetState extends State<ChatThreadComponentWidget> {
                             .equals(listViewChatMessagesRecordList,
                                 _model.listViewPreviousSnapshot)) {
                       () async {
-                        if (!widget!.chatRef!.lastMessageSeenBy
+                        if (!widget.chatRef!.lastMessageSeenBy
                             .contains(currentUserReference)) {
-                          await widget!.chatRef!.reference.update({
+                          await widget.chatRef!.reference.update({
                             ...mapToFirestore(
                               {
                                 'last_message_seen_by': FieldValue.arrayUnion(
@@ -140,7 +134,7 @@ class _ChatThreadComponentWidgetState extends State<ChatThreadComponentWidget> {
                       snapshot.data!;
                   if (listViewChatMessagesRecordList.isEmpty) {
                     return Center(
-                      child: Container(
+                      child: SizedBox(
                         width: MediaQuery.sizeOf(context).width * 1.0,
                         height: double.infinity,
                         child: EmptyStateNoChatMessagesWidget(),
@@ -303,7 +297,7 @@ class _ChatThreadComponentWidgetState extends State<ChatThreadComponentWidget> {
                               size: 24.0,
                             ),
                             onPressed: () async {
-                              var _shouldSetState = false;
+                              var shouldSetState = false;
                               await showModalBottomSheet(
                                 isScrollControlled: true,
                                 backgroundColor: Colors.transparent,
@@ -311,12 +305,12 @@ class _ChatThreadComponentWidgetState extends State<ChatThreadComponentWidget> {
                                 builder: (context) {
                                   return Padding(
                                     padding: MediaQuery.viewInsetsOf(context),
-                                    child: Container(
+                                    child: SizedBox(
                                       height:
                                           MediaQuery.sizeOf(context).height *
                                               1.0,
                                       child: ChatAnnexItemWidget(
-                                        usersRef: widget!.chatRef!.users,
+                                        usersRef: widget.chatRef!.users,
                                       ),
                                     ),
                                   );
@@ -324,14 +318,14 @@ class _ChatThreadComponentWidgetState extends State<ChatThreadComponentWidget> {
                               ).then((value) => safeSetState(
                                   () => _model.uploadedFile = value));
 
-                              _shouldSetState = true;
+                              shouldSetState = true;
                               if (_model.uploadedFile?.file != null &&
                                   _model.uploadedFile?.file != '') {
                                 _model.fileImageUrl =
                                     await actions.generatePdfThumbnailUrl(
                                   _model.uploadedFile!.file,
                                 );
-                                _shouldSetState = true;
+                                shouldSetState = true;
                                 _model
                                     .addToImagesUploaded(_model.fileImageUrl!);
                                 safeSetState(() {});
@@ -346,7 +340,7 @@ class _ChatThreadComponentWidgetState extends State<ChatThreadComponentWidget> {
                                     await actions.generateVideoThumbnail(
                                   _model.uploadedFile!.video,
                                 );
-                                _shouldSetState = true;
+                                shouldSetState = true;
                                 _model
                                     .addToImagesUploaded(_model.videoImageUrl!);
                                 safeSetState(() {});
@@ -358,11 +352,11 @@ class _ChatThreadComponentWidgetState extends State<ChatThreadComponentWidget> {
                                     'https://storage.googleapis.com/flutterflow-io-6f20.appspot.com/projects/melodio-102sjt/assets/ya6rtwx2nhtp/no-favorites.png');
                                 safeSetState(() {});
                               } else {
-                                if (_shouldSetState) safeSetState(() {});
+                                if (shouldSetState) safeSetState(() {});
                                 return;
                               }
 
-                              if (_shouldSetState) safeSetState(() {});
+                              if (shouldSetState) safeSetState(() {});
                             },
                           ),
                           Expanded(
@@ -371,20 +365,20 @@ class _ChatThreadComponentWidgetState extends State<ChatThreadComponentWidget> {
                                 Padding(
                                   padding: EdgeInsetsDirectional.fromSTEB(
                                       8.0, 0.0, 0.0, 0.0),
-                                  child: Container(
+                                  child: SizedBox(
                                     width: double.infinity,
                                     child: TextFormField(
                                       controller: _model.textController,
                                       focusNode: _model.textFieldFocusNode,
                                       onFieldSubmitted: (_) async {
-                                        var _shouldSetState = false;
+                                        var shouldSetState = false;
                                         if (_model.formKey.currentState ==
                                                 null ||
                                             !_model.formKey.currentState!
                                                 .validate()) {
                                           return;
                                         }
-                                        if (widget!.chatRef!.users.length <=
+                                        if (widget.chatRef!.users.length <=
                                             1) {
                                           ScaffoldMessenger.of(context)
                                               .showSnackBar(
@@ -402,8 +396,9 @@ class _ChatThreadComponentWidgetState extends State<ChatThreadComponentWidget> {
                                               backgroundColor: Colors.black,
                                             ),
                                           );
-                                          if (_shouldSetState)
+                                          if (shouldSetState) {
                                             safeSetState(() {});
+                                          }
                                           return;
                                         }
                                         // newChatMessage
@@ -413,7 +408,7 @@ class _ChatThreadComponentWidgetState extends State<ChatThreadComponentWidget> {
                                         await chatMessagesRecordReference
                                             .set(createChatMessagesRecordData(
                                           user: currentUserReference,
-                                          chat: widget!.chatRef?.reference,
+                                          chat: widget.chatRef?.reference,
                                           text: _model.textController.text,
                                           timestamp: getCurrentTimestamp,
                                           image: () {
@@ -446,7 +441,7 @@ class _ChatThreadComponentWidgetState extends State<ChatThreadComponentWidget> {
                                             .getDocumentFromData(
                                                 createChatMessagesRecordData(
                                                   user: currentUserReference,
-                                                  chat: widget!
+                                                  chat: widget
                                                       .chatRef?.reference,
                                                   text: _model
                                                       .textController.text,
@@ -489,7 +484,7 @@ class _ChatThreadComponentWidgetState extends State<ChatThreadComponentWidget> {
                                                   ),
                                                 ),
                                                 chatMessagesRecordReference);
-                                        _shouldSetState = true;
+                                        shouldSetState = true;
                                         // clearUsers
                                         _model.lastSeenBy = [];
                                         // In order to add a single user reference to a list of user references we are adding our current user reference to a page state.
@@ -500,7 +495,7 @@ class _ChatThreadComponentWidgetState extends State<ChatThreadComponentWidget> {
                                             currentUserReference!);
                                         // updateChatDocument
 
-                                        await widget!.chatRef!.reference
+                                        await widget.chatRef!.reference
                                             .update({
                                           ...createChatsRecordData(
                                             lastMessageTime:
@@ -514,6 +509,10 @@ class _ChatThreadComponentWidgetState extends State<ChatThreadComponentWidget> {
                                             {
                                               'last_message_seen_by':
                                                   _model.lastSeenBy,
+                                              // A new message brings the conversation
+                                              // back for members who archived it.
+                                              'activeUsers':
+                                                  widget.chatRef?.users,
                                             },
                                           ),
                                         });
@@ -524,8 +523,9 @@ class _ChatThreadComponentWidgetState extends State<ChatThreadComponentWidget> {
                                         });
                                         _model.imagesUploaded = [];
                                         safeSetState(() {});
-                                        if (_shouldSetState)
+                                        if (shouldSetState) {
                                           safeSetState(() {});
+                                        }
                                       },
                                       autofocus: true,
                                       textCapitalization:
@@ -539,7 +539,7 @@ class _ChatThreadComponentWidgetState extends State<ChatThreadComponentWidget> {
                                               fontFamily: 'Poppins',
                                               letterSpacing: 0.0,
                                             ),
-                                        hintText: 'Start typing here...',
+                                        hintText: 'Escreve aqui...',
                                         hintStyle: FlutterFlowTheme.of(context)
                                             .labelSmall
                                             .override(
@@ -644,14 +644,14 @@ class _ChatThreadComponentWidgetState extends State<ChatThreadComponentWidget> {
                                         size: 20.0,
                                       ),
                                       onPressed: () async {
-                                        var _shouldSetState = false;
+                                        var shouldSetState = false;
                                         if (_model.formKey.currentState ==
                                                 null ||
                                             !_model.formKey.currentState!
                                                 .validate()) {
                                           return;
                                         }
-                                        if (widget!.chatRef!.users.length <=
+                                        if (widget.chatRef!.users.length <=
                                             1) {
                                           ScaffoldMessenger.of(context)
                                               .showSnackBar(
@@ -669,8 +669,9 @@ class _ChatThreadComponentWidgetState extends State<ChatThreadComponentWidget> {
                                               backgroundColor: Colors.black,
                                             ),
                                           );
-                                          if (_shouldSetState)
+                                          if (shouldSetState) {
                                             safeSetState(() {});
+                                          }
                                           return;
                                         }
                                         // newChatMessage
@@ -680,7 +681,7 @@ class _ChatThreadComponentWidgetState extends State<ChatThreadComponentWidget> {
                                         await chatMessagesRecordReference
                                             .set(createChatMessagesRecordData(
                                           user: currentUserReference,
-                                          chat: widget!.chatRef?.reference,
+                                          chat: widget.chatRef?.reference,
                                           text: _model.textController.text,
                                           timestamp: getCurrentTimestamp,
                                           image: () {
@@ -715,7 +716,7 @@ class _ChatThreadComponentWidgetState extends State<ChatThreadComponentWidget> {
                                                     createChatMessagesRecordData(
                                                       user:
                                                           currentUserReference,
-                                                      chat: widget!
+                                                      chat: widget
                                                           .chatRef?.reference,
                                                       text: _model
                                                           .textController.text,
@@ -759,7 +760,7 @@ class _ChatThreadComponentWidgetState extends State<ChatThreadComponentWidget> {
                                                       ),
                                                     ),
                                                     chatMessagesRecordReference);
-                                        _shouldSetState = true;
+                                        shouldSetState = true;
                                         // clearUsers
                                         _model.lastSeenBy = [];
                                         // In order to add a single user reference to a list of user references we are adding our current user reference to a page state.
@@ -770,7 +771,7 @@ class _ChatThreadComponentWidgetState extends State<ChatThreadComponentWidget> {
                                             currentUserReference!);
                                         // updateChatDocument
 
-                                        await widget!.chatRef!.reference
+                                        await widget.chatRef!.reference
                                             .update({
                                           ...createChatsRecordData(
                                             lastMessageTime:
@@ -784,6 +785,10 @@ class _ChatThreadComponentWidgetState extends State<ChatThreadComponentWidget> {
                                             {
                                               'last_message_seen_by':
                                                   _model.lastSeenBy,
+                                              // A new message brings the conversation
+                                              // back for members who archived it.
+                                              'activeUsers':
+                                                  widget.chatRef?.users,
                                             },
                                           ),
                                         });
@@ -794,8 +799,9 @@ class _ChatThreadComponentWidgetState extends State<ChatThreadComponentWidget> {
                                         });
                                         _model.imagesUploaded = [];
                                         safeSetState(() {});
-                                        if (_shouldSetState)
+                                        if (shouldSetState) {
                                           safeSetState(() {});
+                                        }
                                       },
                                     ),
                                   ),

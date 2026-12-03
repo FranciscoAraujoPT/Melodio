@@ -69,7 +69,7 @@ class _FFPlacePickerState extends State<FlutterFlowPlacePicker> {
   Widget build(BuildContext context) {
     final languageCode = Localizations.localeOf(context).languageCode;
     return FFButtonWidget(
-      text: _selectedPlace ?? widget.defaultText ?? 'Search places',
+      text: _selectedPlace ?? widget.defaultText ?? 'Pesquisar locais',
       icon: widget.icon,
       onPressed: () => _searchPlaces(languageCode),
       options: widget.buttonOptions,
@@ -482,7 +482,7 @@ class _PlaceSearchOverlayState extends State<_PlaceSearchOverlay> {
                       fontSize: 16,
                     ),
                     decoration: InputDecoration(
-                      hintText: 'Search',
+                      hintText: 'Pesquisar',
                       hintStyle: TextStyle(
                         color: isLight ? Colors.black45 : null,
                         fontSize: 16,

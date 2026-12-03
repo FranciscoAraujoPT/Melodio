@@ -6,15 +6,11 @@ import '/flutter_flow/flutter_flow_icon_button.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
-import 'dart:ui';
 import '/custom_code/widgets/index.dart' as custom_widgets;
 import '/index.dart';
 import 'dart:async';
-import '/backend/api/firestore.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
 import 'favourites_model.dart';
 export 'favourites_model.dart';
 
@@ -156,7 +152,7 @@ class _FavouritesWidgetState extends State<FavouritesWidget> {
                       builder: (context) => Text(
                         valueOrDefault<String>(
                           currentUserDisplayName,
-                          'Error',
+                          'Erro',
                         ),
                         style: FlutterFlowTheme.of(context).bodyMedium.override(
                               fontFamily: 'Poppins',
@@ -280,13 +276,11 @@ class _FavouritesWidgetState extends State<FavouritesWidget> {
                                             .whereIn(
                                                 'uid',
                                                 (currentUserDocument?.favourites
-                                                                    ?.toList() ??
-                                                                [])
-                                                            .length >=
-                                                        1
+                                                                    .toList() ??
+                                                                []).isNotEmpty
                                                     ? (currentUserDocument
                                                                 ?.favourites
-                                                                ?.toList() ??
+                                                                .toList() ??
                                                             [])
                                                         .map((e) => e.id)
                                                         .toList()
@@ -317,7 +311,7 @@ class _FavouritesWidgetState extends State<FavouritesWidget> {
                                   snapshot.data!;
                               if (listViewUserRecordList.isEmpty) {
                                 return Center(
-                                  child: Container(
+                                  child: SizedBox(
                                     width:
                                         MediaQuery.sizeOf(context).width * 1.0,
                                     height: double.infinity,
@@ -550,7 +544,7 @@ class _FavouritesWidgetState extends State<FavouritesWidget> {
                                                                       String>(
                                                                     listViewUserRecord
                                                                         .displayName,
-                                                                    'Error',
+                                                                    'Erro',
                                                                   ),
                                                                   textAlign:
                                                                       TextAlign
@@ -599,7 +593,7 @@ class _FavouritesWidgetState extends State<FavouritesWidget> {
                                                                         ),
                                                                   ),
                                                                 ),
-                                                                Container(
+                                                                SizedBox(
                                                                   width: MediaQuery.sizeOf(
                                                                               context)
                                                                           .width *
@@ -657,7 +651,7 @@ class _FavouritesWidgetState extends State<FavouritesWidget> {
                                                                         ),
                                                                   ),
                                                                 ),
-                                                                Container(
+                                                                SizedBox(
                                                                   width: MediaQuery.sizeOf(
                                                                               context)
                                                                           .width *
@@ -698,7 +692,7 @@ class _FavouritesWidgetState extends State<FavouritesWidget> {
                                                                   listViewUserRecord
                                                                       .location
                                                                       .city,
-                                                                  'Error',
+                                                                  'Erro',
                                                                 )}',
                                                                 textAlign:
                                                                     TextAlign
@@ -722,7 +716,7 @@ class _FavouritesWidgetState extends State<FavouritesWidget> {
                                                                 children: [
                                                                   if (valueOrDefault<
                                                                       bool>(
-                                                                    (currentUserDocument?.favourites?.toList() ??
+                                                                    (currentUserDocument?.favourites.toList() ??
                                                                             [])
                                                                         .contains(
                                                                             listViewUserRecord.reference),
@@ -769,7 +763,7 @@ class _FavouritesWidgetState extends State<FavouritesWidget> {
                                                                     ),
                                                                   if (!valueOrDefault<
                                                                       bool>(
-                                                                    (currentUserDocument?.favourites?.toList() ??
+                                                                    (currentUserDocument?.favourites.toList() ??
                                                                             [])
                                                                         .contains(
                                                                             listViewUserRecord.reference),
@@ -845,13 +839,11 @@ class _FavouritesWidgetState extends State<FavouritesWidget> {
                                             .whereIn(
                                                 'uid',
                                                 (currentUserDocument?.favourites
-                                                                    ?.toList() ??
-                                                                [])
-                                                            .length >=
-                                                        1
+                                                                    .toList() ??
+                                                                []).isNotEmpty
                                                     ? (currentUserDocument
                                                                 ?.favourites
-                                                                ?.toList() ??
+                                                                .toList() ??
                                                             [])
                                                         .map((e) => e.id)
                                                         .toList()
@@ -882,7 +874,7 @@ class _FavouritesWidgetState extends State<FavouritesWidget> {
                                   snapshot.data!;
                               if (listViewUserRecordList.isEmpty) {
                                 return Center(
-                                  child: Container(
+                                  child: SizedBox(
                                     width:
                                         MediaQuery.sizeOf(context).width * 1.0,
                                     height: double.infinity,
@@ -1092,7 +1084,7 @@ class _FavouritesWidgetState extends State<FavouritesWidget> {
                                                                   String>(
                                                                 listViewUserRecord
                                                                     .displayName,
-                                                                'Error',
+                                                                'Erro',
                                                               ),
                                                               textAlign:
                                                                   TextAlign
@@ -1130,7 +1122,7 @@ class _FavouritesWidgetState extends State<FavouritesWidget> {
                                                               listViewUserRecord
                                                                   .location
                                                                   .city,
-                                                              'Error',
+                                                              'Erro',
                                                             )}',
                                                             textAlign:
                                                                 TextAlign.start,
@@ -1155,7 +1147,7 @@ class _FavouritesWidgetState extends State<FavouritesWidget> {
                                                                   bool>(
                                                                 (currentUserDocument
                                                                             ?.favourites
-                                                                            ?.toList() ??
+                                                                            .toList() ??
                                                                         [])
                                                                     .contains(
                                                                         listViewUserRecord
@@ -1210,7 +1202,7 @@ class _FavouritesWidgetState extends State<FavouritesWidget> {
                                                                   bool>(
                                                                 (currentUserDocument
                                                                             ?.favourites
-                                                                            ?.toList() ??
+                                                                            .toList() ??
                                                                         [])
                                                                     .contains(
                                                                         listViewUserRecord

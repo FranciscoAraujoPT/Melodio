@@ -4,15 +4,26 @@ import '/backend/api/api_client.dart';
 class FirebaseAuthException implements Exception {
   FirebaseAuthException({required this.code, this.message});
 
-  factory FirebaseAuthException.fromApi(ApiException e) => FirebaseAuthException(
-        code: switch (e.code) {
-          'already-exists' => 'email-already-in-use',
-          'invalid-credential' => 'invalid-credential',
-          'unauthenticated' || 'invalid-token' => 'requires-recent-login',
-          _ => e.code,
-        },
-        message: e.message,
-      );
+  /// Server errors arrive in English with a code: show them in Portuguese.
+  factory FirebaseAuthException.fromApi(ApiException e) {
+    final code = switch (e.code) {
+      'already-exists' => 'email-already-in-use',
+      'unauthenticated' || 'invalid-token' => 'requires-recent-login',
+      _ => e.code,
+    };
+    final message = switch (code) {
+      'email-already-in-use' => 'Este email já está registado.',
+      'invalid-credential' => 'Email ou password incorretos.',
+      'too-many-requests' => 'Demasiadas tentativas. Tenta novamente daqui a um minuto.',
+      'user-disabled' => 'Esta conta foi desativada.',
+      'requires-recent-login' => 'A sessão expirou. Entra novamente.',
+      _ when e.message.contains('badly formatted') => 'O email não é válido.',
+      _ when e.message.contains('at least 6') => 'A password tem de ter pelo menos 6 caracteres.',
+      _ when e.message.contains('reset link') => 'O link expirou. Pede um novo.',
+      _ => 'Não foi possível concluir o pedido. Tenta novamente.',
+    };
+    return FirebaseAuthException(code: code, message: message);
+  }
 
   final String code;
   final String? message;
@@ -32,7 +43,7 @@ Future<T> authCall<T>(Future<T> Function() fn) async {
   } catch (e) {
     throw FirebaseAuthException(
       code: 'network-request-failed',
-      message: 'Could not reach the server. Check your connection.',
+      message: 'Não foi possível contactar o servidor. Verifica a ligação.',
     );
   }
 }

@@ -11,7 +11,9 @@ import '../../flutter_flow/flutter_flow_util.dart';
 import '../../flutter_flow/flutter_flow_widgets.dart';
 import '../cloud_functions/cloud_functions.dart';
 
-final _isProd = false;
+/// Live payments only in builds made with --dart-define=STRIPE_LIVE=true
+/// (the server's STRIPE_MODE must match).
+const _isProd = bool.fromEnvironment('STRIPE_LIVE');
 
 // Stripe Credentials
 const _kProdStripePublishableKey =
@@ -33,17 +35,34 @@ Future initializeStripe() async {
 }
 
 class StripePaymentResponse {
-  const StripePaymentResponse({this.paymentId, this.errorMessage});
+  const StripePaymentResponse({this.paymentId, this.errorMessage, this.applied = false});
   final String? paymentId;
   final String? errorMessage;
+
+  /// True once the server confirmed the payment with Stripe and applied it.
+  final bool applied;
 }
 
+/// Asks the server to check the payment with Stripe and apply it.
+Future<StripePaymentResponse> _confirmOnServer(String paymentId) async {
+  final r = await makeCloudCall('stripeConfirm', {'paymentId': paymentId});
+  if (r['applied'] == true) {
+    return StripePaymentResponse(paymentId: paymentId, applied: true);
+  }
+  return StripePaymentResponse(
+    paymentId: paymentId,
+    errorMessage: 'O pagamento ainda não foi confirmado. Tenta novamente daqui a pouco.',
+  );
+}
+
+/// Pays for [product] ('post_basic', 'post_premium' or 'proposal') of [target].
+/// The server sets the price; [amount] (in cents) is only shown on the web form.
 Future<StripePaymentResponse> processStripePayment(
   BuildContext context, {
+  required String product,
+  required DocumentReference target,
   required num amount,
-  required String currency,
-  required String customerEmail,
-  String customerName = '',
+  String currency = 'EUR',
   String description = '',
   bool allowGooglePay = false,
   bool allowApplePay = false,
@@ -52,22 +71,16 @@ Future<StripePaymentResponse> processStripePayment(
   Color? buttonTextColor,
 }) async {
   try {
-    final callName = _isProd ? 'initStripePayment' : 'initStripeTestPayment';
     final response = await makeCloudCall(
-      callName,
-      {
-        'amount': amount.round(),
-        'currency': currency,
-        'email': customerEmail,
-        'name': customerName,
-        'description': description,
-      },
+      'stripePaymentSheet',
+      {'product': product, 'target': target.path},
     );
     final success = response['success'] ?? false;
     if (!success || !response.containsKey('paymentId')) {
       return StripePaymentResponse(
-          errorMessage: response['error'] ?? 'Unknown error occurred');
+          errorMessage: response['error'] ?? 'Não foi possível iniciar o pagamento.');
     }
+    amount = (response['amount'] as num?) ?? amount;
 
     /// For web, display a payment sheet with a credit card form.
     if (kIsWeb) {
@@ -126,8 +139,8 @@ Future<StripePaymentResponse> processStripePayment(
     /// Then show the payment sheet and confirm payment.
     await Stripe.instance.presentPaymentSheet();
 
-    /// Finally, return the completed payment id to for record keeping.
-    return StripePaymentResponse(paymentId: response['paymentId']);
+    /// Finally, let the server verify the payment and apply it.
+    return _confirmOnServer(response['paymentId'] as String);
   } catch (e) {
     if (e is StripeException && e.error.code == FailureCode.Canceled) {
       return StripePaymentResponse();
@@ -153,7 +166,7 @@ Future<StripePaymentResponse> showWebPaymentSheet(
   buttonColor = buttonColor ?? FlutterFlowTheme.of(context).primary;
   final screenWidth = MediaQuery.sizeOf(context).width;
 
-  final buildPaymentSheet = (BuildContext context, double width) => Column(
+  Column buildPaymentSheet(BuildContext context, double width) => Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           ClipRRect(
@@ -176,7 +189,7 @@ Future<StripePaymentResponse> showWebPaymentSheet(
                           children: [
                             Expanded(
                               child: Text(
-                                'Payment Information',
+                                'Pagamento',
                                 style: GoogleFonts.outfit(
                                   color: isDarkMode
                                       ? Colors.white
@@ -256,27 +269,25 @@ Future<StripePaymentResponse> showWebPaymentSheet(
                           );
                           if (response.status ==
                               PaymentIntentsStatus.Succeeded) {
-                            Navigator.pop(
-                              context,
-                              StripePaymentResponse(paymentId: paymentId),
-                            );
+                            final confirmed = await _confirmOnServer(paymentId);
+                            if (context.mounted) Navigator.pop(context, confirmed);
                           }
                         } catch (e) {
-                          if (e is StripeException &&
-                              e.error.code == FailureCode.Canceled) {
+                          // Only one pop: popping twice also closed the page behind.
+                          final canceled = e is StripeException &&
+                              e.error.code == FailureCode.Canceled;
+                          if (context.mounted) {
                             Navigator.pop(
                               context,
-                              StripePaymentResponse(),
+                              canceled
+                                  ? StripePaymentResponse()
+                                  : StripePaymentResponse(errorMessage: '$e'),
                             );
                           }
-                          Navigator.pop(
-                            context,
-                            StripePaymentResponse(errorMessage: '$e'),
-                          );
                         }
                       },
                       text:
-                          'Pay ${_displayAmount(currency, amount.toDouble())}',
+                          'Pagar ${_displayAmount(currency, amount.toDouble())}',
                       options: FFButtonOptions(
                         width: double.infinity,
                         height: 44,

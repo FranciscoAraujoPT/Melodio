@@ -2,11 +2,10 @@
 import '/backend/backend.dart';
 import '/backend/schema/structs/index.dart';
 import '/backend/schema/enums/enums.dart';
-import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
-import 'index.dart'; // Imports other custom widgets
-import '/custom_code/actions/index.dart'; // Imports custom actions
-import '/flutter_flow/custom_functions.dart'; // Imports custom functions
+// Imports other custom widgets
+// Imports custom actions
+// Imports custom functions
 import 'package:flutter/material.dart' hide RepeatMode;
 // Begin custom widget code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
@@ -20,11 +19,11 @@ class MediaPageView extends StatefulWidget {
   final double? height;
 
   const MediaPageView({
-    Key? key,
+    super.key,
     required this.mediaFiles,
     this.width,
     this.height,
-  }) : super(key: key);
+  });
 
   @override
   State<MediaPageView> createState() => _MediaPageViewState();
@@ -283,7 +282,7 @@ class CropOverlayPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final overlayPaint = Paint()..color = Colors.black.withOpacity(0.6);
+    final overlayPaint = Paint()..color = Colors.black.withValues(alpha: 0.6);
 
     final outer = Path()..addRect(Offset.zero & size);
     final inner = Path()..addRect(cropRect);
@@ -293,7 +292,7 @@ class CropOverlayPainter extends CustomPainter {
     canvas.drawPath(cutout, overlayPaint);
 
     final gridPaint = Paint()
-      ..color = Colors.white.withOpacity(0.8)
+      ..color = Colors.white.withValues(alpha: 0.8)
       ..strokeWidth = 1;
 
     final thirdW = cropRect.width / 3;

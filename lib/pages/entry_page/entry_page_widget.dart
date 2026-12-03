@@ -2,14 +2,11 @@ import '/auth/api_auth/auth_util.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
-import 'dart:ui';
 import '/index.dart';
 import 'package:smooth_page_indicator/smooth_page_indicator.dart'
     as smooth_page_indicator;
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
 import 'entry_page_model.dart';
 export 'entry_page_model.dart';
 
@@ -35,7 +32,7 @@ class _EntryPageWidgetState extends State<EntryPageWidget> {
 
     // On page load action.
     SchedulerBinding.instance.addPostFrameCallback((_) async {
-      if (currentUserUid != null && currentUserUid != '') {
+      if (currentUserUid != '') {
         context.goNamed(HomePageWidget.routeName);
       }
     });
@@ -64,7 +61,7 @@ class _EntryPageWidgetState extends State<EntryPageWidget> {
             children: [
               Align(
                 alignment: AlignmentDirectional(0.0, 0.0),
-                child: Container(
+                child: SizedBox(
                   width: MediaQuery.sizeOf(context).width * 1.0,
                   height: MediaQuery.sizeOf(context).height * 1.0,
                   child: Stack(
@@ -124,7 +121,7 @@ class _EntryPageWidgetState extends State<EntryPageWidget> {
                                         curve: Curves.ease,
                                       );
                                     },
-                                    text: 'Começar',
+                                    text: 'Seguinte',
                                     options: FFButtonOptions(
                                       width: MediaQuery.sizeOf(context).width *
                                           0.8,
@@ -197,7 +194,7 @@ class _EntryPageWidgetState extends State<EntryPageWidget> {
                                         curve: Curves.ease,
                                       );
                                     },
-                                    text: 'Começar',
+                                    text: 'Seguinte',
                                     options: FFButtonOptions(
                                       width: MediaQuery.sizeOf(context).width *
                                           0.8,

@@ -5,13 +5,8 @@ import '/flutter_flow/flutter_flow_icon_button.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
-import 'dart:ui';
-import '/flutter_flow/custom_functions.dart' as functions;
 import '/index.dart';
-import '/backend/api/firestore.dart';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
 import 'premium_post_model.dart';
 export 'premium_post_model.dart';
 
@@ -21,7 +16,7 @@ class PremiumPostWidget extends StatefulWidget {
     this.postRef,
     this.adRef,
     bool? isAds,
-  }) : this.isAds = isAds ?? false;
+  }) : isAds = isAds ?? false;
 
   final DocumentReference? postRef;
   final DocumentReference? adRef;
@@ -218,7 +213,7 @@ class _PremiumPostWidgetState extends State<PremiumPostWidget> {
                                       child: Row(
                                         mainAxisSize: MainAxisSize.max,
                                         children: [
-                                          Container(
+                                          SizedBox(
                                             width: 30.0,
                                             height: 30.0,
                                             child: Stack(
@@ -379,7 +374,7 @@ class _PremiumPostWidgetState extends State<PremiumPostWidget> {
                                       child: Row(
                                         mainAxisSize: MainAxisSize.max,
                                         children: [
-                                          Container(
+                                          SizedBox(
                                             width: 30.0,
                                             height: 30.0,
                                             child: Stack(
@@ -488,19 +483,23 @@ class _PremiumPostWidgetState extends State<PremiumPostWidget> {
                           children: [
                             FFButtonWidget(
                               onPressed: () async {
+                                final premium = _model.premiumSelected == true;
+                                final target = widget.isAds == true
+                                    ? widget.adRef
+                                    : widget.postRef;
+                                if (target == null) return;
+                                // The server sets the price and turns on the
+                                // highlight only after Stripe confirms payment.
                                 final paymentResponse =
                                     await processStripePayment(
                                   context,
-                                  amount: _model.premiumSelected == true
-                                      ? 699
-                                      : 299,
-                                  currency: 'EUR',
-                                  customerEmail: currentUserEmail,
-                                  customerName: currentUserUid,
-                                  description: valueOrDefault<String>(
-                                    'Impulsione a sua publicação: mais olhos, mais alcance, 10 dias de destaque com o ${_model.premiumSelected == true ? 'Pacote Premium.' : ' Get Started.'}',
-                                    'Error',
-                                  ),
+                                  product:
+                                      premium ? 'post_premium' : 'post_basic',
+                                  target: target,
+                                  amount: premium ? 699 : 299,
+                                  description: premium
+                                      ? 'Mais visibilidade para a tua publicação: 30 dias de destaque com o Pacote Premium.'
+                                      : 'Mais visibilidade para a tua publicação: 10 dias de destaque com o Get Started.',
                                   allowGooglePay: true,
                                   allowApplePay: false,
                                   themeStyle: ThemeMode.system,
@@ -509,40 +508,10 @@ class _PremiumPostWidgetState extends State<PremiumPostWidget> {
                                   buttonTextColor: FlutterFlowTheme.of(context)
                                       .primaryBackground,
                                 );
-                                if (paymentResponse.paymentId == null &&
-                                    paymentResponse.errorMessage != null) {
-                                  showSnackbar(
-                                    context,
-                                    'Error: ${paymentResponse.errorMessage}',
-                                  );
-                                }
+                                if (!context.mounted) return;
                                 _model.paymentId =
                                     paymentResponse.paymentId ?? '';
-
-                                if (_model.paymentId != null &&
-                                    _model.paymentId != '') {
-                                  if (widget!.isAds == true) {
-                                    await widget!.adRef!
-                                        .update(createAdvertisementRecordData(
-                                      isPremium: true,
-                                      premiumDateEnd:
-                                          functions.addDaysToCurrent(
-                                              _model.premiumSelected == true
-                                                  ? 30
-                                                  : 10),
-                                    ));
-                                  } else {
-                                    await widget!.postRef!
-                                        .update(createPostRecordData(
-                                      isPremium: true,
-                                      premiumDateEnd:
-                                          functions.addDaysToCurrent(
-                                              _model.premiumSelected == true
-                                                  ? 30
-                                                  : 10),
-                                    ));
-                                  }
-
+                                if (paymentResponse.applied) {
                                   context.goNamed(
                                     ProfileWidget.routeName,
                                     queryParameters: {
@@ -559,14 +528,15 @@ class _PremiumPostWidgetState extends State<PremiumPostWidget> {
                                       ),
                                     },
                                   );
-                                } else {
+                                } else if (paymentResponse.errorMessage !=
+                                    null) {
                                   await showDialog(
                                     context: context,
                                     builder: (alertDialogContext) {
                                       return AlertDialog(
-                                        title: Text('Error'),
+                                        title: Text('Pagamento não concluído'),
                                         content: Text(
-                                            'The payment didn\'t go through.'),
+                                            paymentResponse.errorMessage!),
                                         actions: [
                                           TextButton(
                                             onPressed: () => Navigator.pop(
@@ -583,7 +553,7 @@ class _PremiumPostWidgetState extends State<PremiumPostWidget> {
                               },
                               text: valueOrDefault<String>(
                                 'Ir para pagamento ${_model.premiumSelected ? '(6.99 €)' : '(2.99 €)'}',
-                                'Error',
+                                'Erro',
                               ),
                               options: FFButtonOptions(
                                 width: MediaQuery.sizeOf(context).width * 0.8,

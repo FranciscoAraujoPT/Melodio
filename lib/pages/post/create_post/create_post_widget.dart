@@ -1,7 +1,7 @@
 import '/auth/api_auth/auth_util.dart';
 import '/backend/backend.dart';
+import '/backend/schema/enums/enums.dart';
 import '/backend/storage/storage.dart';
-import '/backend/schema/structs/index.dart';
 import '/flutter_flow/flutter_flow_animations.dart';
 import '/flutter_flow/flutter_flow_autocomplete_options_list.dart';
 import '/flutter_flow/flutter_flow_icon_button.dart';
@@ -9,22 +9,16 @@ import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
 import '/flutter_flow/upload_data.dart';
-import 'dart:math';
-import 'dart:ui';
 import '/custom_code/actions/index.dart' as actions;
 import '/custom_code/widgets/index.dart' as custom_widgets;
 import '/flutter_flow/custom_functions.dart' as functions;
 import '/index.dart';
 import 'package:carousel_slider/carousel_slider.dart';
-import '/backend/api/firestore.dart';
 import 'package:collection/collection.dart';
 import 'package:easy_debounce/easy_debounce.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import 'package:flutter_spinkit/flutter_spinkit.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
 import 'package:text_search/text_search.dart';
 import 'create_post_model.dart';
 export 'create_post_model.dart';
@@ -61,23 +55,30 @@ class _CreatePostWidgetState extends State<CreatePostWidget>
 
     // On page load action.
     SchedulerBinding.instance.addPostFrameCallback((_) async {
-      if (widget!.postToBeEdit != null) {
+      if (widget.postToBeEdit != null) {
         await Future.wait([
           Future(() async {
             _model.downloadMedia =
                 await actions.getOrderedMediaFilesFromFirebase(
-              widget!.postToBeEdit!,
+              widget.postToBeEdit!,
             );
           }),
           Future(() async {
             _model.postDocument =
-                await PostRecord.getDocumentOnce(widget!.postToBeEdit!);
+                await PostRecord.getDocumentOnce(widget.postToBeEdit!);
+            // The text fields were created before the post loaded, so they
+            // started empty and saving wiped the title and song.
+            _model.titleTextController?.text = _model.postDocument?.title ?? '';
+            _model.songTextController?.text =
+                _model.postDocument?.songName ?? '';
+            safeSetState(() {});
             await Future.wait([
               Future(() async {
                 for (int loop1Index = 0; loop1Index >= 0; loop1Index++) {
                   final loop$1Items = _model.postDocument?.instruments;
-                  if (loop$1Items == null || loop1Index >= loop$1Items.length)
+                  if (loop$1Items == null || loop1Index >= loop$1Items.length) {
                     break;
+                  }
                   final currentLoop1Item = loop$1Items[loop1Index];
                   _model.instrumentDocument =
                       await InstrumentsRecord.getDocumentOnce(currentLoop1Item);
@@ -87,8 +88,9 @@ class _CreatePostWidgetState extends State<CreatePostWidget>
               Future(() async {
                 for (int loop2Index = 0; loop2Index >= 0; loop2Index++) {
                   final loop$2Items = _model.postDocument?.styles;
-                  if (loop$2Items == null || loop2Index >= loop$2Items.length)
+                  if (loop$2Items == null || loop2Index >= loop$2Items.length) {
                     break;
+                  }
                   final currentLoop2Item = loop$2Items[loop2Index];
                   _model.musicStylesDocument =
                       await MusicStylesRecord.getDocumentOnce(currentLoop2Item);
@@ -104,14 +106,14 @@ class _CreatePostWidgetState extends State<CreatePostWidget>
     });
 
     _model.titleTextController ??= TextEditingController(
-        text: (widget!.postToBeEdit != null) &&
+        text: (widget.postToBeEdit != null) &&
                 (_model.postDocument?.reference != null)
             ? _model.postDocument?.title
             : '');
     _model.titleFocusNode ??= FocusNode();
 
     _model.songTextController ??= TextEditingController(
-        text: (widget!.postToBeEdit != null) &&
+        text: (widget.postToBeEdit != null) &&
                 (_model.postDocument?.reference != null)
             ? _model.postDocument?.songName
             : '');
@@ -197,7 +199,7 @@ class _CreatePostWidgetState extends State<CreatePostWidget>
                           mainAxisSize: MainAxisSize.max,
                           children: [
                             if (valueOrDefault<bool>(
-                              _model.media.length >= 1 ? true : false,
+                              _model.media.isNotEmpty ? true : false,
                               false,
                             ))
                               Builder(
@@ -205,7 +207,7 @@ class _CreatePostWidgetState extends State<CreatePostWidget>
                                   final mediaItems =
                                       _model.media.toList().take(5).toList();
 
-                                  return Container(
+                                  return SizedBox(
                                     width: double.infinity,
                                     height:
                                         MediaQuery.sizeOf(context).height * 0.3,
@@ -215,7 +217,7 @@ class _CreatePostWidgetState extends State<CreatePostWidget>
                                           (context, mediaItemsIndex, _) {
                                         final mediaItemsItem =
                                             mediaItems[mediaItemsIndex];
-                                        return Container(
+                                        return SizedBox(
                                           width:
                                               MediaQuery.sizeOf(context).width *
                                                   1.0,
@@ -274,7 +276,7 @@ class _CreatePostWidgetState extends State<CreatePostWidget>
                                           context,
                                           5,
                                         );
-                                        if (_model.pickedMedia!.length >= 1) {
+                                        if (_model.pickedMedia!.isNotEmpty) {
                                           _model.mediaFilesOutput = await actions
                                               .convertMediaFilesToFFUploadedFilesAction(
                                             _model.pickedMedia!.toList(),
@@ -363,7 +365,7 @@ class _CreatePostWidgetState extends State<CreatePostWidget>
                                         Align(
                                           alignment:
                                               AlignmentDirectional(-1.0, 0.0),
-                                          child: Container(
+                                          child: SizedBox(
                                             width: MediaQuery.sizeOf(context)
                                                     .width *
                                                 0.8,
@@ -520,7 +522,7 @@ class _CreatePostWidgetState extends State<CreatePostWidget>
                                         Align(
                                           alignment:
                                               AlignmentDirectional(-1.0, 0.0),
-                                          child: Container(
+                                          child: SizedBox(
                                             width: MediaQuery.sizeOf(context)
                                                     .width *
                                                 0.8,
@@ -705,7 +707,7 @@ class _CreatePostWidgetState extends State<CreatePostWidget>
                                                   musicStylesMusicStylesRecordList =
                                                   snapshot.data!;
 
-                                              return Container(
+                                              return SizedBox(
                                                 width:
                                                     MediaQuery.sizeOf(context)
                                                             .width *
@@ -790,9 +792,6 @@ class _CreatePostWidgetState extends State<CreatePostWidget>
                                                                       .musicStylesSelectedOption) &&
                                                               (_model.musicStylesTextController
                                                                           .text !=
-                                                                      null &&
-                                                                  _model.musicStylesTextController
-                                                                          .text !=
                                                                       '')) {
                                                             safeSetState(() {
                                                               _model.simpleSearchResults1 =
@@ -803,7 +802,7 @@ class _CreatePostWidgetState extends State<CreatePostWidget>
                                                                           TextSearchItem.fromTerms(
                                                                               record,
                                                                               [
-                                                                            record.name!
+                                                                            record.name
                                                                           ]),
                                                                     )
                                                                     .toList(),
@@ -815,7 +814,6 @@ class _CreatePostWidgetState extends State<CreatePostWidget>
                                                                           r.object)
                                                                       .take(1)
                                                                       .toList();
-                                                              ;
                                                             });
                                                             if (_model
                                                                     .musicStylesList
@@ -883,9 +881,6 @@ class _CreatePostWidgetState extends State<CreatePostWidget>
                                                                 _model
                                                                     .musicStylesSelectedOption) &&
                                                             (_model.musicStylesTextController
-                                                                        .text !=
-                                                                    null &&
-                                                                _model.musicStylesTextController
                                                                         .text !=
                                                                     '')) {
                                                           if (_model
@@ -1141,7 +1136,7 @@ class _CreatePostWidgetState extends State<CreatePostWidget>
                                                                   String>(
                                                                 musicStylesWrapTagsItem
                                                                     .name,
-                                                                'Error',
+                                                                'Erro',
                                                               ),
                                                               textAlign:
                                                                   TextAlign
@@ -1260,7 +1255,7 @@ class _CreatePostWidgetState extends State<CreatePostWidget>
                                                   intrumentsInstrumentsRecordList =
                                                   snapshot.data!;
 
-                                              return Container(
+                                              return SizedBox(
                                                 width:
                                                     MediaQuery.sizeOf(context)
                                                             .width *
@@ -1345,9 +1340,6 @@ class _CreatePostWidgetState extends State<CreatePostWidget>
                                                                       .intrumentsSelectedOption) &&
                                                               (_model.intrumentsTextController
                                                                           .text !=
-                                                                      null &&
-                                                                  _model.intrumentsTextController
-                                                                          .text !=
                                                                       '')) {
                                                             safeSetState(() {
                                                               _model.simpleSearchResults2 =
@@ -1358,7 +1350,7 @@ class _CreatePostWidgetState extends State<CreatePostWidget>
                                                                           TextSearchItem.fromTerms(
                                                                               record,
                                                                               [
-                                                                            record.name!
+                                                                            record.name
                                                                           ]),
                                                                     )
                                                                     .toList(),
@@ -1370,7 +1362,6 @@ class _CreatePostWidgetState extends State<CreatePostWidget>
                                                                           r.object)
                                                                       .take(1)
                                                                       .toList();
-                                                              ;
                                                             });
                                                             // Instruments go to the instruments
                                                             // list (this used to check and add to
@@ -1437,9 +1428,6 @@ class _CreatePostWidgetState extends State<CreatePostWidget>
                                                                 _model
                                                                     .intrumentsSelectedOption) &&
                                                             (_model.intrumentsTextController
-                                                                        .text !=
-                                                                    null &&
-                                                                _model.intrumentsTextController
                                                                         .text !=
                                                                     '')) {
                                                           if (_model
@@ -1694,7 +1682,7 @@ class _CreatePostWidgetState extends State<CreatePostWidget>
                                                                   String>(
                                                                 intrumentsWrapTagsItem
                                                                     .name,
-                                                                'Error',
+                                                                'Erro',
                                                               ),
                                                               textAlign:
                                                                   TextAlign
@@ -1761,8 +1749,8 @@ class _CreatePostWidgetState extends State<CreatePostWidget>
                                   )),
                               child: FFButtonWidget(
                                 onPressed: () async {
-                                  var _shouldSetState = false;
-                                  if (_model.media.length >= 1) {
+                                  var shouldSetState = false;
+                                  if (_model.media.isNotEmpty) {
                                     if (_model.formKey.currentState == null ||
                                         !_model.formKey.currentState!
                                             .validate()) {
@@ -1774,8 +1762,9 @@ class _CreatePostWidgetState extends State<CreatePostWidget>
                                         loop1Index >= 0;
                                         loop1Index++) {
                                       final loop$1Items = _model.media;
-                                      if (loop1Index >= loop$1Items.length)
+                                      if (loop1Index >= loop$1Items.length) {
                                         break;
+                                      }
                                       final currentLoop1Item =
                                           loop$1Items[loop1Index];
                                       {
@@ -1788,7 +1777,7 @@ class _CreatePostWidgetState extends State<CreatePostWidget>
                                         try {
                                           showUploadMessage(
                                             context,
-                                            'Uploading file...',
+                                            'A carregar ficheiro...',
                                             showLoading: true,
                                           );
                                           selectedUploadedFiles =
@@ -1825,11 +1814,11 @@ class _CreatePostWidgetState extends State<CreatePostWidget>
                                                 downloadUrls.first;
                                           });
                                           showUploadMessage(
-                                              context, 'Success!');
+                                              context, 'Concluído!');
                                         } else {
                                           safeSetState(() {});
                                           showUploadMessage(
-                                              context, 'Failed to upload data');
+                                              context, 'Não foi possível carregar o ficheiro.');
                                           return;
                                         }
                                       }
@@ -1860,7 +1849,7 @@ class _CreatePostWidgetState extends State<CreatePostWidget>
                                             .generateVideoThumbnail(
                                           _model.uploadedFileUrl_cloudMedia,
                                         );
-                                        _shouldSetState = true;
+                                        shouldSetState = true;
                                         _model.updateMediaContentStruct(
                                           (e) => e
                                             ..updateVideos(
@@ -1891,8 +1880,9 @@ class _CreatePostWidgetState extends State<CreatePostWidget>
                                             ),
                                         );
                                       } else {
-                                        if (_shouldSetState)
+                                        if (shouldSetState) {
                                           safeSetState(() {});
+                                        }
                                         return;
                                       }
 
@@ -1903,9 +1893,9 @@ class _CreatePostWidgetState extends State<CreatePostWidget>
                                       parent: currentUserReference,
                                       singleRecord: true,
                                     ).then((s) => s.firstOrNull);
-                                    _shouldSetState = true;
-                                    if (widget!.postToBeEdit != null) {
-                                      await widget!.postToBeEdit!.update({
+                                    shouldSetState = true;
+                                    if (widget.postToBeEdit != null) {
+                                      await widget.postToBeEdit!.update({
                                         ...createPostRecordData(
                                           mediaContent: updateMediaStruct(
                                             _model.mediaContent,
@@ -1916,7 +1906,7 @@ class _CreatePostWidgetState extends State<CreatePostWidget>
                                           songName:
                                               _model.songTextController.text,
                                           user: currentUserReference,
-                                          uid: widget!.postToBeEdit?.id,
+                                          uid: widget.postToBeEdit?.id,
                                         ),
                                         ...mapToFirestore(
                                           {
@@ -1949,6 +1939,14 @@ class _CreatePostWidgetState extends State<CreatePostWidget>
                                         },
                                       );
                                     } else {
+                                      // Someone who publishes both posts and ads is both
+                                      // a musician and a promoter: the profile then
+                                      // shows posts, ads and info.
+                                      if (currentUserDocument?.type == UserType.Buyer) {
+                                        await currentUserReference!.update(
+                                            createUserRecordData(
+                                                type: UserType.Both));
+                                      }
                                       var postRecordReference =
                                           PostRecord.collection.doc();
                                       await postRecordReference.set({
@@ -2004,7 +2002,7 @@ class _CreatePostWidgetState extends State<CreatePostWidget>
                                           },
                                         ),
                                       }, postRecordReference);
-                                      _shouldSetState = true;
+                                      shouldSetState = true;
                                       if (_model.artist?.reference != null) {
                                         await _model.artist!.reference.update({
                                           ...mapToFirestore(
@@ -2075,11 +2073,11 @@ class _CreatePostWidgetState extends State<CreatePostWidget>
                                                 .primaryBackground,
                                       ),
                                     );
-                                    if (_shouldSetState) safeSetState(() {});
+                                    if (shouldSetState) safeSetState(() {});
                                     return;
                                   }
 
-                                  if (_shouldSetState) safeSetState(() {});
+                                  if (shouldSetState) safeSetState(() {});
                                 },
                                 text: 'Publicar',
                                 options: FFButtonOptions(

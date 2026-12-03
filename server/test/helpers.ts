@@ -39,6 +39,8 @@ export async function startTestEnv(port = 5499, overrides: Partial<Config> = {})
     databaseUrl: `postgres://test:test@localhost:${port}/melodio_test`,
     filesDir: join(filesDir, 'files'),
     corsOrigins: ['http://localhost:3000'],
+    // Tests sign up many users from one IP; security.test.ts checks the real limit.
+    authRateLimit: 1000,
     ...overrides,
   });
   const db = createPool(config.databaseUrl);

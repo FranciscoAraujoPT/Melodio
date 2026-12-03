@@ -1,17 +1,13 @@
 import '/auth/api_auth/auth_util.dart';
 import '/backend/backend.dart';
-import '/backend/schema/structs/index.dart';
+import 'home_search.dart';
 import '/flutter_flow/flutter_flow_icon_button.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
-import '/flutter_flow/flutter_flow_widgets.dart';
-import 'dart:ui';
 import '/flutter_flow/custom_functions.dart' as functions;
 import '/index.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
 import 'home_page_model.dart';
 export 'home_page_model.dart';
 
@@ -37,7 +33,7 @@ class _HomePageWidgetState extends State<HomePageWidget> {
 
     // On page load action.
     SchedulerBinding.instance.addPostFrameCallback((_) async {
-      if (currentUserUid == null || currentUserUid == '') {
+      if (currentUserUid == '') {
         context.goNamed(EntryPageWidget.routeName);
       }
     });
@@ -95,21 +91,30 @@ class _HomePageWidgetState extends State<HomePageWidget> {
                         children: [
                           Align(
                             alignment: AlignmentDirectional(-1.0, -1.0),
-                            child: FlutterFlowIconButton(
-                              borderColor: Colors.transparent,
-                              borderRadius: 30.0,
-                              borderWidth: 1.0,
-                              buttonSize:
-                                  MediaQuery.sizeOf(context).width * 0.15,
-                              icon: Icon(
-                                Icons.arrow_back_rounded,
-                                color: FlutterFlowTheme.of(context).primary,
-                                size: 30.0,
-                              ),
-                              onPressed: () async {
-                                context.pop();
-                              },
-                            ),
+                            // Root tab: only show "back" when there is somewhere to go back to.
+                            child: !Navigator.of(context).canPop()
+                                ? SizedBox(
+                                    width:
+                                        MediaQuery.sizeOf(context).width * 0.15,
+                                    height:
+                                        MediaQuery.sizeOf(context).width * 0.15,
+                                  )
+                                : FlutterFlowIconButton(
+                                    borderColor: Colors.transparent,
+                                    borderRadius: 30.0,
+                                    borderWidth: 1.0,
+                                    buttonSize:
+                                        MediaQuery.sizeOf(context).width * 0.15,
+                                    icon: Icon(
+                                      Icons.arrow_back_rounded,
+                                      color:
+                                          FlutterFlowTheme.of(context).primary,
+                                      size: 30.0,
+                                    ),
+                                    onPressed: () async {
+                                      context.pop();
+                                    },
+                                  ),
                           ),
                           Align(
                             alignment: AlignmentDirectional(0.0, 0.0),
@@ -126,10 +131,12 @@ class _HomePageWidgetState extends State<HomePageWidget> {
                           ),
                         ],
                       ),
-                      Container(
+                      SizedBox(
                         width: MediaQuery.sizeOf(context).width * 0.8,
                         child: TextFormField(
                           controller: _model.textController,
+                          textInputAction: TextInputAction.search,
+                          onFieldSubmitted: (v) => searchFromHome(context, v),
                           focusNode: _model.textFieldFocusNode,
                           autofocus: false,
                           obscureText: false,
@@ -180,10 +187,15 @@ class _HomePageWidgetState extends State<HomePageWidget> {
                             filled: true,
                             fillColor: Color(0xFFFCBC65),
                             contentPadding: EdgeInsets.all(16.0),
-                            suffixIcon: Icon(
-                              Icons.search,
-                              color: FlutterFlowTheme.of(context).primary,
-                              size: 30.0,
+                            suffixIcon: IconButton(
+                              tooltip: 'Pesquisar',
+                              onPressed: () => searchFromHome(
+                                  context, _model.textController?.text ?? ''),
+                              icon: Icon(
+                                Icons.search,
+                                color: FlutterFlowTheme.of(context).primary,
+                                size: 30.0,
+                              ),
                             ),
                           ),
                           style:

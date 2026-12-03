@@ -62,8 +62,7 @@ Future<List<SelectedFile>?> selectMediaWithSourceBottomSheet({
   bool includeDimensions = false,
   bool includeBlurHash = false,
 }) async {
-  final createUploadMediaListTile =
-      (String label, MediaSource mediaSource) => ListTile(
+  ListTile createUploadMediaListTile(String label, MediaSource mediaSource) => ListTile(
             title: Text(
               label,
               textAlign: TextAlign.center,
@@ -112,27 +111,27 @@ Future<List<SelectedFile>?> selectMediaWithSourceBottomSheet({
               ],
               if (allowPhoto && allowVideo) ...[
                 createUploadMediaListTile(
-                  'Gallery (Photo)',
+                  'Galeria (fotografia)',
                   MediaSource.photoGallery,
                 ),
                 const Divider(),
                 createUploadMediaListTile(
-                  'Gallery (Video)',
+                  'Galeria (vídeo)',
                   MediaSource.videoGallery,
                 ),
               ] else if (allowPhoto)
                 createUploadMediaListTile(
-                  'Gallery',
+                  'Galeria',
                   MediaSource.photoGallery,
                 )
               else
                 createUploadMediaListTile(
-                  'Gallery',
+                  'Galeria',
                   MediaSource.videoGallery,
                 ),
               if (!kIsWeb) ...[
                 const Divider(),
-                createUploadMediaListTile('Camera', MediaSource.camera),
+                createUploadMediaListTile('Câmara', MediaSource.camera),
                 const Divider(),
               ],
               const SizedBox(height: 10),
@@ -320,7 +319,7 @@ List<SelectedFile> selectedFilesFromUploadedFiles(
         final file = entry.value;
         return SelectedFile(
             storagePath: _getStoragePath(
-              storageFolderPath != null ? storageFolderPath : null,
+              storageFolderPath,
               file.name!,
               false,
               isMultiData ? index : null,

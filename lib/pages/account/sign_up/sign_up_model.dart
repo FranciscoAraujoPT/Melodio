@@ -1,27 +1,8 @@
-import '/auth/api_auth/auth_util.dart';
-import '/backend/backend.dart';
-import '/backend/storage/storage.dart';
 import '/backend/schema/enums/enums.dart';
-import '/flutter_flow/flutter_flow_icon_button.dart';
-import '/flutter_flow/flutter_flow_place_picker.dart';
-import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
-import '/flutter_flow/flutter_flow_widgets.dart';
-import '/flutter_flow/place.dart';
-import '/flutter_flow/upload_data.dart';
-import 'dart:io';
-import 'dart:ui';
-import '/custom_code/widgets/index.dart' as custom_widgets;
 import '/index.dart';
-import '/backend/api/firestore.dart';
 import 'sign_up_widget.dart' show SignUpWidget;
-import 'package:easy_debounce/easy_debounce.dart';
-import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
 
 class SignUpModel extends FlutterFlowModel<SignUpWidget> {
   ///  Local state fields for this page.
@@ -78,7 +59,7 @@ class SignUpModel extends FlutterFlowModel<SignUpWidget> {
     }
 
     if (!RegExp(kTextValidatorEmailRegex).hasMatch(val)) {
-      return 'Has to be a valid email address.';
+      return 'Introduz um email válido.';
     }
     return null;
   }
@@ -95,7 +76,7 @@ class SignUpModel extends FlutterFlowModel<SignUpWidget> {
     }
 
     if (val.length < 6) {
-      return 'A passowrd tem de ter no mínimo 6 characteres.';
+      return 'A password tem de ter pelo menos 6 caracteres.';
     }
 
     return null;
@@ -114,7 +95,7 @@ class SignUpModel extends FlutterFlowModel<SignUpWidget> {
     }
 
     if (val.length < 6) {
-      return 'As password têm que ser iguais.';
+      return 'As passwords têm de ser iguais.';
     }
 
     return null;

@@ -3,7 +3,9 @@
  *
  *   PUT    /v1/files/{path}   raw bytes in the body, Content-Type = file type
  *                             -> {path, url, size, contentType}
- *   GET    /v1/files/{path}   public, supports Range (video streaming)
+ *   GET    /v1/files/{path}?t={token}   needs the signed token from the upload
+ *                             URL (like Firebase download tokens), or the
+ *                             owner's login; supports Range (video streaming)
  *   DELETE /v1/files/{path}   owner only
  *
  * Paths keep the app's layout (users/{uid}/uploads/..., thumbnails/...,
@@ -15,7 +17,7 @@ import fastifyStatic from '@fastify/static';
 import { createWriteStream } from 'node:fs';
 import { mkdir, rename, rm } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
-import { randomUUID } from 'node:crypto';
+import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
 import { Transform, type Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import type { Config } from '../config.ts';
@@ -40,10 +42,34 @@ export function checkFilePath(raw: string): string {
 
 const encodePath = (path: string) => path.split('/').map(encodeURIComponent).join('/');
 
-export function fileUrl(config: Config, req: FastifyRequest, path: string) {
-  const base = config.publicUrl || `${req.protocol}://${req.host}`;
-  return `${base}/v1/files/${encodePath(path)}`;
+/** Signed download token for a path (an unguessable capability, like Firebase's). */
+export function fileToken(secret: string, path: string): string {
+  return createHmac('sha256', secret).update(`file:${path}`).digest('base64url').slice(0, 32);
 }
+
+function validToken(secret: string, path: string, token: unknown): boolean {
+  if (typeof token !== 'string' || token.length !== 32) return false;
+  const expected = Buffer.from(fileToken(secret, path));
+  const given = Buffer.from(token);
+  return given.length === expected.length && timingSafeEqual(given, expected);
+}
+
+export function fileUrlFor(base: string, secret: string, path: string) {
+  return `${base.replace(/\/+$/, '')}/v1/files/${encodePath(path)}?t=${fileToken(secret, path)}`;
+}
+
+export function fileUrl(config: Config, req: FastifyRequest, path: string) {
+  return fileUrlFor(config.publicUrl || `${req.protocol}://${req.host}`, config.jwtSecret, path);
+}
+
+/** Types the app uploads. Media is shown inline; anything else is downloaded. */
+const INLINE_EXT = new Set([
+  'png', 'jpg', 'jpeg', 'gif', 'webp', 'heic', 'heif', 'bmp',
+  'mp4', 'mov', 'm4v', 'webm', '3gp',
+  'mp3', 'm4a', 'aac', 'wav', 'ogg', 'oga', 'opus', 'flac',
+]);
+const ATTACHMENT_EXT = new Set(['pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'txt', 'csv']);
+const extOf = (path: string) => (path.match(/\.([A-Za-z0-9]+)$/)?.[1] ?? '').toLowerCase();
 
 const tooLarge = (max: number) =>
   new HttpError(413, 'file-too-large', `File is larger than ${Math.round(max / 1048576)} MB.`);
@@ -74,6 +100,10 @@ export async function registerFileRoutes(
     scope.put('/v1/files/*', async (req) => {
       const { uid } = requireAuth(req);
       const path = wildcard(req);
+      const ext = extOf(path);
+      if (!INLINE_EXT.has(ext) && !ATTACHMENT_EXT.has(ext)) {
+        throw new HttpError(415, 'unsupported-file-type', `Files of type ".${ext}" are not allowed.`);
+      }
       const m = path.match(/^users\/([^/]+)\//);
       if (m && m[1] !== uid) throw forbidden('You can only upload to your own folder.');
       const current = await owner(path);
@@ -81,6 +111,18 @@ export async function registerFileRoutes(
 
       const declared = Number(req.headers['content-length'] ?? 0);
       if (declared > config.maxUploadBytes) throw tooLarge(config.maxUploadBytes);
+      const used = Number(
+        (
+          await db.query<{ n: string }>(
+            'SELECT coalesce(sum(size), 0) AS n FROM files WHERE owner_uid = $1 AND path <> $2',
+            [uid, path],
+          )
+        ).rows[0].n,
+      );
+      const quotaLeft = config.maxUserStorageBytes - used;
+      if (declared > quotaLeft) {
+        throw new HttpError(413, 'storage-quota', 'You have used all your storage space.');
+      }
 
       const tmp = join(tmpDir, randomUUID());
       let size = 0;
@@ -88,7 +130,9 @@ export async function registerFileRoutes(
         transform(chunk: Buffer, _enc, cb) {
           size += chunk.length;
           if (size > config.maxUploadBytes) cb(tooLarge(config.maxUploadBytes));
-          else cb(null, chunk);
+          else if (size > quotaLeft) {
+            cb(new HttpError(413, 'storage-quota', 'You have used all your storage space.'));
+          } else cb(null, chunk);
         },
       });
       try {
@@ -114,10 +158,21 @@ export async function registerFileRoutes(
       return { path, url: fileUrl(config, req, path), size, contentType };
     });
 
-    // Public, like Firebase download URLs.
+    // Needs the signed token from the upload URL, or the owner's login.
     scope.get('/v1/files/*', async (req, reply) => {
       const path = wildcard(req);
-      if (!(await owner(path))) throw notFound('File not found.');
+      const fileOwner = await owner(path);
+      if (!fileOwner) throw notFound('File not found.');
+      const token = (req.query as Record<string, unknown>).t;
+      if (!validToken(config.jwtSecret, path, token) && req.auth?.uid !== fileOwner) {
+        throw forbidden('This link is not valid.');
+      }
+      // Never let a browser run an uploaded file as a page.
+      reply.header('X-Content-Type-Options', 'nosniff');
+      reply.header('Content-Security-Policy', "default-src 'none'; sandbox");
+      if (!INLINE_EXT.has(extOf(path))) {
+        reply.header('Content-Disposition', `attachment; filename="${path.split('/').pop()}"`);
+      }
       return reply.sendFile(path, root, { cacheControl: true, maxAge: '1d' });
     });
 

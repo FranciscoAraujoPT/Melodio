@@ -6,6 +6,7 @@
 import { parseDocPath, type DocLocation } from '../paths.ts';
 import type { CollectionDef, FieldDef } from '../schema.ts';
 import { toColumn, type Data, type Wire } from '../values.ts';
+import { fileUrlFor } from '../routes/files.ts';
 
 export class Warnings {
   readonly items: string[] = [];
@@ -15,8 +16,6 @@ export class Warnings {
 }
 
 // ------------------------------------------------------------ storage URLs
-
-const encodePath = (path: string) => path.split('/').map(encodeURIComponent).join('/');
 
 /**
  * Recognises links to the Firebase Storage bucket and rewrites them to the
@@ -29,6 +28,8 @@ export class UrlRewriter {
   constructor(
     private bucket: string,
     private publicUrl: string,
+    /** Secret used to sign file links (the server's JWT_SECRET). */
+    private fileSecret: string,
   ) {}
 
   /** Returns the storage path for a Firebase Storage URL of our bucket, or null. */
@@ -57,7 +58,7 @@ export class UrlRewriter {
     const path = this.storagePath(value);
     if (!path) return value;
     if (!this.referenced.get(path)) this.referenced.set(path, owner);
-    return `${this.publicUrl}/v1/files/${encodePath(path)}`;
+    return fileUrlFor(this.publicUrl, this.fileSecret, path);
   }
 }
 

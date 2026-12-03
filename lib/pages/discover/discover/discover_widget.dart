@@ -5,14 +5,10 @@ import '/components/post/filters_discovery/filters_discovery_widget.dart';
 import '/flutter_flow/flutter_flow_icon_button.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
-import '/flutter_flow/flutter_flow_widgets.dart';
-import 'dart:ui';
 import '/custom_code/widgets/index.dart' as custom_widgets;
 import 'package:badges/badges.dart' as badges;
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
 import 'discover_model.dart';
 export 'discover_model.dart';
 
@@ -43,7 +39,7 @@ class _DiscoverWidgetState extends State<DiscoverWidget> {
 
     // On page load action.
     SchedulerBinding.instance.addPostFrameCallback((_) async {
-      _model.filters = widget!.entryFilters;
+      _model.filters = widget.entryFilters;
       safeSetState(() {});
     });
   }
@@ -160,20 +156,18 @@ class _DiscoverWidgetState extends State<DiscoverWidget> {
                               child: badges.Badge(
                                 badgeContent: Text(
                                   valueOrDefault<String>(
-                                    (_model.filters?.instruments?.length ==
-                                                0) &&
-                                            (_model.filters?.styles?.length ==
-                                                0)
+                                    (_model.filters?.instruments.isEmpty ?? true) &&
+                                            (_model.filters?.styles.isEmpty ?? true)
                                         ? ''
                                         : valueOrDefault<String>(
                                             (valueOrDefault<int>(
                                                       _model.filters
-                                                          ?.instruments?.length,
+                                                          ?.instruments.length,
                                                       0,
                                                     ) +
                                                     valueOrDefault<int>(
                                                       _model.filters?.styles
-                                                          ?.length,
+                                                          .length,
                                                       0,
                                                     ))
                                                 .toString(),
@@ -224,7 +218,7 @@ class _DiscoverWidgetState extends State<DiscoverWidget> {
                                           child: Padding(
                                             padding: MediaQuery.viewInsetsOf(
                                                 context),
-                                            child: Container(
+                                            child: SizedBox(
                                               height: MediaQuery.sizeOf(context)
                                                       .height *
                                                   1.0,

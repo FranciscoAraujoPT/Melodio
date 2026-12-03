@@ -2,14 +2,11 @@ import '/backend/backend.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_video_player.dart';
-import '/flutter_flow/flutter_flow_widgets.dart';
 import '/flutter_flow/custom_functions.dart' as functions;
 import 'package:smooth_page_indicator/smooth_page_indicator.dart'
     as smooth_page_indicator;
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
 import 'user_media_post_view_model.dart';
 export 'user_media_post_view_model.dart';
 
@@ -43,7 +40,7 @@ class _UserMediaPostViewWidgetState extends State<UserMediaPostViewWidget> {
     // On component load action.
     SchedulerBinding.instance.addPostFrameCallback((_) async {
       _model.mediaUrls = functions
-          .getOrderedMediaPaths(widget!.postDocument!)
+          .getOrderedMediaPaths(widget.postDocument!)
           .toList()
           .cast<String>();
       safeSetState(() {});
@@ -70,7 +67,7 @@ class _UserMediaPostViewWidgetState extends State<UserMediaPostViewWidget> {
               builder: (context) {
                 final media = _model.mediaUrls.toList();
 
-                return Container(
+                return SizedBox(
                   width: double.infinity,
                   height: 500.0,
                   child: Stack(

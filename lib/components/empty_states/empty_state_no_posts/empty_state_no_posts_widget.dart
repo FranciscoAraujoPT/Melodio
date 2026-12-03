@@ -1,12 +1,7 @@
 import '/auth/api_auth/auth_util.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
-import '/flutter_flow/flutter_flow_widgets.dart';
-import 'dart:ui';
-import '/backend/api/firestore.dart';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
 import 'empty_state_no_posts_model.dart';
 export 'empty_state_no_posts_model.dart';
 
@@ -99,7 +94,7 @@ class _EmptyStateNoPostsWidgetState extends State<EmptyStateNoPostsWidget> {
                         ),
                   ),
                 ),
-                if (widget!.parameter1 == currentUserReference)
+                if (widget.parameter1 == currentUserReference)
                   SizedBox(
                     width: MediaQuery.sizeOf(context).width * 0.3,
                     child: Divider(
@@ -107,7 +102,7 @@ class _EmptyStateNoPostsWidgetState extends State<EmptyStateNoPostsWidget> {
                       color: FlutterFlowTheme.of(context).primary,
                     ),
                   ),
-                if (widget!.parameter1 == currentUserReference)
+                if (widget.parameter1 == currentUserReference)
                   Container(
                     width: MediaQuery.sizeOf(context).width * 0.4,
                     decoration: BoxDecoration(),

@@ -1,5 +1,7 @@
 import Fastify, { type FastifyInstance } from 'fastify';
 import cors from '@fastify/cors';
+import helmet from '@fastify/helmet';
+import rateLimit from '@fastify/rate-limit';
 import type { Config } from './config.ts';
 import type { Db } from './db/pool.ts';
 import { HttpError } from './errors.ts';
@@ -43,6 +45,16 @@ export async function buildApp({
     methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE'],
   });
 
+  // Security headers. Files are loaded by the app from another origin, so
+  // resources may be embedded cross-origin; file responses set their own CSP.
+  await app.register(helmet, {
+    crossOriginResourcePolicy: { policy: 'cross-origin' },
+    crossOriginEmbedderPolicy: false,
+  });
+
+  // Generous global limit; auth routes have much stricter ones (routes/auth.ts).
+  await app.register(rateLimit, { max: 600, timeWindow: '1 minute' });
+
   app.decorateRequest('auth', null);
   app.addHook('onRequest', async (req) => {
     const header = req.headers.authorization;
@@ -50,6 +62,14 @@ export async function buildApp({
     const token = header.startsWith('Bearer ') ? header.slice(7) : '';
     const user = token ? verifyAccessToken(config, token) : null;
     if (!user) throw new HttpError(401, 'invalid-token', 'Invalid or expired access token.');
+    // A token outlives a deleted or disabled account by up to an hour: check it.
+    const { rows } = await db.query<{ disabled: boolean }>(
+      'SELECT disabled FROM auth_users WHERE uid = $1',
+      [user.uid],
+    );
+    if (!rows[0] || rows[0].disabled) {
+      throw new HttpError(401, 'invalid-token', 'This account no longer exists or is disabled.');
+    }
     req.auth = user;
   });
 
@@ -58,6 +78,11 @@ export async function buildApp({
       return reply.code(err.statusCode).send({ error: { code: err.code, message: err.message } });
     }
     const status = (err as { statusCode?: number }).statusCode;
+    if (status === 429) {
+      return reply.code(429).send({
+        error: { code: 'too-many-requests', message: 'Too many attempts. Try again in a minute.' },
+      });
+    }
     if (status && status >= 400 && status < 500) {
       return reply
         .code(status)
@@ -76,7 +101,7 @@ export async function buildApp({
   registerDocRoutes(app, store);
   await registerFileRoutes(app, { db, config });
   await registerRealtimeRoutes(app, { store, config });
-  registerStripeRoutes(app, { config });
+  registerStripeRoutes(app, { config, db, store });
 
   return { app, store };
 }

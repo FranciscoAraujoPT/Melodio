@@ -50,6 +50,7 @@ try {
   const report = await importFirebase(source, db, {
     publicUrl,
     filesDir: config.filesDir,
+    fileSecret: config.jwtSecret,
     hashConfig,
     dryRun: values['dry-run'],
     skipFiles: values['skip-files'],

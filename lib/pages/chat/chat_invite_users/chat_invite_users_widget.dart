@@ -1,22 +1,19 @@
 import '/auth/api_auth/auth_util.dart';
 import '/backend/backend.dart';
+import '/backend/schema/enums/enums.dart';
 import '/components/empty_states/empty_state_no_users/empty_state_no_users_widget.dart';
 import '/flutter_flow/flutter_flow_icon_button.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
-import 'dart:ui';
 import '/flutter_flow/random_data_util.dart' as random_data;
 import '/index.dart';
-import '/backend/api/firestore.dart';
 import 'package:auto_size_text/auto_size_text.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
-import 'package:provider/provider.dart';
 import 'chat_invite_users_model.dart';
 export 'chat_invite_users_model.dart';
 
@@ -47,10 +44,10 @@ class _ChatInviteUsersWidgetState extends State<ChatInviteUsersWidget> {
 
     // On page load action.
     SchedulerBinding.instance.addPostFrameCallback((_) async {
-      if (widget!.chatRef != null) {
+      if (widget.chatRef != null) {
         // addChatUsers_ToList
         _model.friendsList =
-            widget!.chatRef!.users.toList().cast<DocumentReference>();
+            widget.chatRef!.users.toList().cast<DocumentReference>();
         safeSetState(() {});
       } else {
         // addUser_ToList
@@ -134,7 +131,7 @@ class _ChatInviteUsersWidgetState extends State<ChatInviteUsersWidget> {
                               padding: EdgeInsetsDirectional.fromSTEB(
                                   0.0, 4.0, 0.0, 0.0),
                               child: AutoSizeText(
-                                'Selecione os utilizadores abaixo para iniciar um chat.',
+                                'Escolhe as pessoas com quem queres conversar.',
                                 maxLines: 2,
                                 minFontSize: 12.0,
                                 style: FlutterFlowTheme.of(context)
@@ -181,7 +178,7 @@ class _ChatInviteUsersWidgetState extends State<ChatInviteUsersWidget> {
                             MediaQuery.sizeOf(context).height * 0.025,
                             0.0,
                           )),
-                      child: Container(
+                      child: SizedBox(
                         width: double.infinity,
                         child: TextFormField(
                           controller: _model.textController,
@@ -298,7 +295,7 @@ class _ChatInviteUsersWidgetState extends State<ChatInviteUsersWidget> {
                             padding: EdgeInsetsDirectional.fromSTEB(
                                 2.0, 12.0, 0.0, 0.0),
                             child: Text(
-                              'Selecionas',
+                              'selecionadas',
                               style: FlutterFlowTheme.of(context)
                                   .bodyMedium
                                   .override(
@@ -354,7 +351,7 @@ class _ChatInviteUsersWidgetState extends State<ChatInviteUsersWidget> {
                               ),
                             ),
                             noItemsFoundIndicatorBuilder: (_) => Center(
-                              child: Container(
+                              child: SizedBox(
                                 width: double.infinity,
                                 height: double.infinity,
                                 child: EmptyStateNoUsersWidget(),
@@ -365,8 +362,14 @@ class _ChatInviteUsersWidgetState extends State<ChatInviteUsersWidget> {
                                   .listViewPagingController!
                                   .itemList![listViewIndex];
                               return Visibility(
+                                // Hide yourself and people who chose to be
+                                // invisible (unless already in this chat).
                                 visible: listViewUserRecord.reference !=
-                                    currentUserReference,
+                                        currentUserReference &&
+                                    (listViewUserRecord.visibility ||
+                                        !listViewUserRecord.hasVisibility() ||
+                                        (widget.chatRef?.users ?? []).contains(
+                                            listViewUserRecord.reference)),
                                 child: Padding(
                                   padding: EdgeInsetsDirectional.fromSTEB(
                                       0.0,
@@ -519,7 +522,7 @@ class _ChatInviteUsersWidgetState extends State<ChatInviteUsersWidget> {
                                                   valueOrDefault<String>(
                                                     listViewUserRecord
                                                         .displayName,
-                                                    'Ghost User',
+                                                    'Utilizador removido',
                                                   ),
                                                   style: FlutterFlowTheme.of(
                                                           context)
@@ -532,7 +535,11 @@ class _ChatInviteUsersWidgetState extends State<ChatInviteUsersWidget> {
                                                 ),
                                                 subtitle: Text(
                                                   valueOrDefault<String>(
-                                                    listViewUserRecord.email,
+                                                    listViewUserRecord.location.city.isNotEmpty
+                                                        ? listViewUserRecord.location.city
+                                                        : (listViewUserRecord.type == UserType.Artist
+                                                            ? 'Músico'
+                                                            : 'Promotor'),
                                                     'casper@ghost.io',
                                                   ),
                                                   style: FlutterFlowTheme.of(
@@ -607,7 +614,7 @@ class _ChatInviteUsersWidgetState extends State<ChatInviteUsersWidget> {
                     child: FFButtonWidget(
                       onPressed: () async {
                         if (_model.friendsList.length >= 2) {
-                          if (widget!.chatRef != null) {
+                          if (widget.chatRef != null) {
                             for (int loop1Index = 0;
                                 loop1Index >= 0;
                                 loop1Index++) {
@@ -616,7 +623,7 @@ class _ChatInviteUsersWidgetState extends State<ChatInviteUsersWidget> {
                               final currentLoop1Item = loop$1Items[loop1Index];
                               // updateChat
 
-                              await widget!.chatRef!.reference.update({
+                              await widget.chatRef!.reference.update({
                                 ...mapToFirestore(
                                   {
                                     'users': FieldValue.arrayUnion(
@@ -631,13 +638,13 @@ class _ChatInviteUsersWidgetState extends State<ChatInviteUsersWidget> {
                             await ChatMessagesRecord.collection
                                 .doc()
                                 .set(createChatMessagesRecordData(
-                                  chat: widget!.chatRef?.reference,
+                                  chat: widget.chatRef?.reference,
                                   text:
-                                      '${currentUserDisplayName} convidou ${valueOrDefault<String>(
+                                      '$currentUserDisplayName convidou ${valueOrDefault<String>(
                                     (List<String> names) {
                                       return names.join(", ");
                                     }(_model.friendsListNames.toList()),
-                                    'Error',
+                                    'Erro',
                                   )} para o chat',
                                   timestamp: getCurrentTimestamp,
                                   user: currentUserReference,
@@ -648,7 +655,7 @@ class _ChatInviteUsersWidgetState extends State<ChatInviteUsersWidget> {
                                 await queryChatsRecordOnce(
                               queryBuilder: (chatsRecord) => chatsRecord.where(
                                 'group_chat_id',
-                                isEqualTo: widget!.chatRef?.groupChatId,
+                                isEqualTo: widget.chatRef?.groupChatId,
                               ),
                               singleRecord: true,
                             ).then((s) => s.firstOrNull);
@@ -713,11 +720,11 @@ class _ChatInviteUsersWidgetState extends State<ChatInviteUsersWidget> {
                                 .set(createChatMessagesRecordData(
                                   chat: _model.newChatThread?.reference,
                                   text:
-                                      '${currentUserDisplayName} convidou ${valueOrDefault<String>(
+                                      '$currentUserDisplayName convidou ${valueOrDefault<String>(
                                     (List<String> names) {
                                       return names.join(", ");
                                     }(_model.friendsListNames.toList()),
-                                    'Error',
+                                    'Erro',
                                   )} para o chat',
                                   timestamp: getCurrentTimestamp,
                                   user: currentUserReference,
@@ -743,7 +750,7 @@ class _ChatInviteUsersWidgetState extends State<ChatInviteUsersWidget> {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
                               content: Text(
-                                'You must select at least one other user to start a chat.',
+                                'Escolhe pelo menos uma pessoa para começar a conversa.',
                                 style: FlutterFlowTheme.of(context)
                                     .titleSmall
                                     .override(
@@ -761,8 +768,8 @@ class _ChatInviteUsersWidgetState extends State<ChatInviteUsersWidget> {
 
                         safeSetState(() {});
                       },
-                      text: widget!.chatRef != null
-                          ? 'Add to Chat'
+                      text: widget.chatRef != null
+                          ? 'Adicionar à conversa'
                           : 'Send Invites',
                       options: FFButtonOptions(
                         width: double.infinity,

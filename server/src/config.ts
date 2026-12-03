@@ -26,11 +26,19 @@ export interface Config {
   publicUrl: string;
   filesDir: string;
   maxUploadBytes: number;
+  /** Total bytes one user may store. */
+  maxUserStorageBytes: number;
+  /** Auth endpoints: attempts per minute per IP (and per email for login). */
+  authRateLimit: number;
+  /** Sending email (password reset). Empty smtpUrl: the link is only logged. */
+  mail: { smtpUrl: string; from: string };
   stripe: {
     liveSecretKey: string;
     testSecretKey: string;
-    /** Stripe Connect calls (accounts, links, checkout) use the test key unless 'live'. */
-    connectMode: 'test' | 'live';
+    /** Which key the server uses for every Stripe call. Decided here, never by the app. */
+    mode: 'test' | 'live';
+    /** Signing secret of the Stripe webhook endpoint (whsec_...). */
+    webhookSecret: string;
     apiBase: string;
   };
 }
@@ -50,10 +58,17 @@ export function loadConfig(overrides: Partial<Config> = {}): Config {
     publicUrl: (process.env.PUBLIC_URL ?? '').replace(/\/+$/, ''),
     filesDir: process.env.FILES_DIR ?? './data/files',
     maxUploadBytes: Number(process.env.MAX_UPLOAD_MB ?? 200) * 1024 * 1024,
+    maxUserStorageBytes: Number(process.env.MAX_USER_STORAGE_MB ?? 1024) * 1024 * 1024,
+    authRateLimit: Number(process.env.AUTH_RATE_LIMIT ?? 10),
+    mail: {
+      smtpUrl: process.env.SMTP_URL ?? '',
+      from: process.env.MAIL_FROM ?? 'Melodio <no-reply@melodio.app>',
+    },
     stripe: {
       liveSecretKey: process.env.STRIPE_SECRET_KEY ?? '',
       testSecretKey: process.env.STRIPE_TEST_SECRET_KEY ?? '',
-      connectMode: process.env.STRIPE_CONNECT_MODE === 'live' ? 'live' : 'test',
+      mode: process.env.STRIPE_MODE === 'live' ? 'live' : 'test',
+      webhookSecret: process.env.STRIPE_WEBHOOK_SECRET ?? '',
       apiBase: process.env.STRIPE_API_BASE ?? 'https://api.stripe.com',
     },
     ...overrides,

@@ -1,22 +1,10 @@
-import 'dart:convert';
-import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:intl/intl.dart';
-import 'package:timeago/timeago.dart' as timeago;
-import 'lat_lng.dart';
-import 'place.dart';
 import 'uploaded_file.dart';
 import '/backend/backend.dart';
-import '/backend/api/firestore.dart';
-import '/backend/schema/structs/index.dart';
-import '/backend/schema/enums/enums.dart';
-import '/auth/api_auth/auth_util.dart';
 
 String? getFirstMediaThumbnail(MediaStruct media) {
   /// --- IMAGES ---
-  if (media.images != null && media.images.isNotEmpty) {
+  if (media.images.isNotEmpty) {
     // Try to find the image with order == 0, otherwise take the first one
     final image = media.images.firstWhere(
       (img) => img.order == 0,
@@ -26,7 +14,7 @@ String? getFirstMediaThumbnail(MediaStruct media) {
   }
 
   /// --- VIDEOS ---
-  if (media.videos != null && media.videos.isNotEmpty) {
+  if (media.videos.isNotEmpty) {
     // Try to find the video with order == 0, otherwise take the first one
     final video = media.videos.firstWhere(
       (vid) => vid.order == 0,
@@ -36,7 +24,7 @@ String? getFirstMediaThumbnail(MediaStruct media) {
   }
 
   /// --- AUDIOS ---
-  if (media.sounds != null && media.sounds.isNotEmpty) {
+  if (media.sounds.isNotEmpty) {
     // Try to find the audio with order == 0, otherwise take the first one
     final audio = media.sounds.firstWhere(
       (s) => s.order == 0,
@@ -52,19 +40,19 @@ String? getFirstMediaThumbnail(MediaStruct media) {
 
 bool isFirstMediaVideo(MediaStruct media) {
   /// --- IMAGES ---
-  if (media.images != null && media.images.isNotEmpty) {
+  if (media.images.isNotEmpty) {
     final hasOrder0 = media.images.any((img) => img.order == 0);
     if (hasOrder0) return false;
   }
 
   /// --- VIDEOS ---
-  if (media.videos != null && media.videos.isNotEmpty) {
+  if (media.videos.isNotEmpty) {
     final hasOrder0 = media.videos.any((vid) => vid.order == 0);
     if (hasOrder0) return true;
   }
 
   /// --- AUDIOS ---
-  if (media.sounds != null && media.sounds.isNotEmpty) {
+  if (media.sounds.isNotEmpty) {
     final hasOrder0 = media.sounds.any((s) => s.order == 0);
     if (hasOrder0) return false;
   }
@@ -150,33 +138,27 @@ List<String> getOrderedMediaPaths(PostRecord post) {
   final timeline = <MapEntry<int, String>>[];
 
   // --- IMAGES ---
-  if (media.images != null && media.images.isNotEmpty) {
+  if (media.images.isNotEmpty) {
     for (var img in media.images) {
-      if (img.order != null) {
-        timeline.add(MapEntry(img.order, img.imageUrl));
-      }
+      timeline.add(MapEntry(img.order, img.imageUrl));
     }
   }
 
   // --- VIDEOS ---
-  if (media.videos != null && media.videos.isNotEmpty) {
+  if (media.videos.isNotEmpty) {
     for (var vid in media.videos) {
-      if (vid.order != null) {
-        timeline.add(MapEntry(vid.order, vid.videoUrl));
-        // If you prefer using thumbnail instead of video path:
-        // timeline.add(MapEntry(vid.order, vid.thumbnail));
-      }
+      timeline.add(MapEntry(vid.order, vid.videoUrl));
+      // If you prefer using thumbnail instead of video path:
+      // timeline.add(MapEntry(vid.order, vid.thumbnail));
     }
   }
 
   // --- AUDIOS ---
-  if (media.sounds != null && media.sounds.isNotEmpty) {
+  if (media.sounds.isNotEmpty) {
     for (var snd in media.sounds) {
-      if (snd.order != null) {
-        timeline.add(MapEntry(snd.order, snd.soundUrl));
-        // Or always use a placeholder image:
-        // timeline.add(MapEntry(snd.order, "assets/images/05.erudita.png"));
-      }
+      timeline.add(MapEntry(snd.order, snd.soundUrl));
+      // Or always use a placeholder image:
+      // timeline.add(MapEntry(snd.order, "assets/images/05.erudita.png"));
     }
   }
 
@@ -248,7 +230,7 @@ List<String> getVideosFromPostList(List<PostRecord> postList) {
   for (final post in postList) {
     final media = post.mediaContent;
 
-    if (media.videos != null && media.videos.isNotEmpty) {
+    if (media.videos.isNotEmpty) {
       for (final video in media.videos) {
         timeline.add(video.videoUrl);
       }

@@ -5,17 +5,12 @@ import '/components/chat/chat_thread_component/chat_thread_component_widget.dart
 import '/flutter_flow/flutter_flow_icon_button.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
-import '/flutter_flow/flutter_flow_widgets.dart';
 import 'dart:async';
-import 'dart:ui';
 import '/index.dart';
-import '/backend/api/firestore.dart';
 import 'package:auto_size_text/auto_size_text.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
 import 'chat_details_model.dart';
 export 'chat_details_model.dart';
 
@@ -48,7 +43,7 @@ class _ChatDetailsWidgetState extends State<ChatDetailsWidget> {
     SchedulerBinding.instance.addPostFrameCallback((_) async {
       unawaited(
         () async {
-          await widget!.chatRef!.reference.update({
+          await widget.chatRef!.reference.update({
             ...mapToFirestore(
               {
                 'last_message_seen_by':
@@ -105,7 +100,7 @@ class _ChatDetailsWidgetState extends State<ChatDetailsWidget> {
             },
           ),
           title: FutureBuilder<UserRecord>(
-            future: UserRecord.getDocumentOnce(widget!.chatRef!.users
+            future: UserRecord.getDocumentOnce(widget.chatRef!.users
                 .where((e) => e != currentUserReference)
                 .toList()
                 .firstOrNull!),
@@ -129,12 +124,11 @@ class _ChatDetailsWidgetState extends State<ChatDetailsWidget> {
 
               return Builder(
                 builder: (context) {
-                  if (widget!.chatRef!.users.length <= 2) {
+                  if (widget.chatRef!.users.length <= 2) {
                     return Row(
                       mainAxisSize: MainAxisSize.max,
                       children: [
-                        if (conditionalBuilderUserRecord.photoUrl != null &&
-                            conditionalBuilderUserRecord.photoUrl != '')
+                        if (conditionalBuilderUserRecord.photoUrl != '')
                           Align(
                             alignment: AlignmentDirectional(-1.0, -1.0),
                             child: Padding(
@@ -175,7 +169,7 @@ class _ChatDetailsWidgetState extends State<ChatDetailsWidget> {
                               Text(
                                 valueOrDefault<String>(
                                   conditionalBuilderUserRecord.displayName,
-                                  'Ghost User',
+                                  'Utilizador removido',
                                 ),
                                 style: FlutterFlowTheme.of(context)
                                     .bodyLarge
@@ -189,7 +183,9 @@ class _ChatDetailsWidgetState extends State<ChatDetailsWidget> {
                                     0.0, 4.0, 0.0, 0.0),
                                 child: AutoSizeText(
                                   valueOrDefault<String>(
-                                    conditionalBuilderUserRecord.email,
+                                    conditionalBuilderUserRecord.location.city.isNotEmpty
+                                        ? conditionalBuilderUserRecord.location.city
+                                        : 'Melodio',
                                     'casper@ghost.io',
                                   ).maybeHandleOverflow(
                                     maxChars: 40,
@@ -218,7 +214,7 @@ class _ChatDetailsWidgetState extends State<ChatDetailsWidget> {
                         Padding(
                           padding: EdgeInsetsDirectional.fromSTEB(
                               0.0, 4.0, 12.0, 4.0),
-                          child: Container(
+                          child: SizedBox(
                             width: 54.0,
                             height: 44.0,
                             child: Stack(
@@ -226,7 +222,7 @@ class _ChatDetailsWidgetState extends State<ChatDetailsWidget> {
                                 Align(
                                   alignment: AlignmentDirectional(1.0, 1.0),
                                   child: FutureBuilder<UserRecord>(
-                                    future: UserRecord.getDocumentOnce(widget!
+                                    future: UserRecord.getDocumentOnce(widget
                                         .chatRef!.users
                                         .where((e) => e != currentUserReference)
                                         .toList()
@@ -270,8 +266,6 @@ class _ChatDetailsWidgetState extends State<ChatDetailsWidget> {
                                         child: Builder(
                                           builder: (context) {
                                             if (secondUserUserRecord.photoUrl !=
-                                                    null &&
-                                                secondUserUserRecord.photoUrl !=
                                                     '') {
                                               return Padding(
                                                 padding: EdgeInsets.all(2.0),
@@ -361,9 +355,6 @@ class _ChatDetailsWidgetState extends State<ChatDetailsWidget> {
                                       builder: (context) {
                                         if (conditionalBuilderUserRecord
                                                     .photoUrl !=
-                                                null &&
-                                            conditionalBuilderUserRecord
-                                                    .photoUrl !=
                                                 '') {
                                           return Padding(
                                             padding: EdgeInsets.all(2.0),
@@ -438,7 +429,7 @@ class _ChatDetailsWidgetState extends State<ChatDetailsWidget> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Group Chat',
+                                'Conversa de grupo',
                                 style: FlutterFlowTheme.of(context)
                                     .bodyLarge
                                     .override(
@@ -451,7 +442,7 @@ class _ChatDetailsWidgetState extends State<ChatDetailsWidget> {
                                     0.0, 4.0, 0.0, 0.0),
                                 child: Text(
                                   '${valueOrDefault<String>(
-                                    widget!.chatRef?.users?.length.toString(),
+                                    widget.chatRef?.users.length.toString(),
                                     '2',
                                   )} members',
                                   style: FlutterFlowTheme.of(context)
@@ -503,7 +494,7 @@ class _ChatDetailsWidgetState extends State<ChatDetailsWidget> {
                         child: Padding(
                           padding: MediaQuery.viewInsetsOf(context),
                           child: ChatDetailsOverlayWidget(
-                            chatRef: widget!.chatRef!,
+                            chatRef: widget.chatRef!,
                           ),
                         ),
                       );
@@ -523,7 +514,7 @@ class _ChatDetailsWidgetState extends State<ChatDetailsWidget> {
             updateCallback: () => safeSetState(() {}),
             updateOnChange: true,
             child: ChatThreadComponentWidget(
-              chatRef: widget!.chatRef,
+              chatRef: widget.chatRef,
             ),
           ),
         ),

@@ -27,14 +27,14 @@ class MelodioApiUser extends BaseAuthUser {
   @override
   Future? updateEmail(String email) async => throw FirebaseAuthException(
         code: 'requires-recent-login',
-        message: 'Confirm your password to change the email.',
+        message: 'Confirma a tua password para mudar o email.',
       );
 
   /// Changing the password needs the current one: use [changePassword].
   @override
   Future? updatePassword(String newPassword) async => throw FirebaseAuthException(
         code: 'requires-recent-login',
-        message: 'Confirm your current password to change it.',
+        message: 'Confirma a password atual para a mudar.',
       );
 
   // There is no mail server yet, so emails can't be verified.

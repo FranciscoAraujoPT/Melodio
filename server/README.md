@@ -35,12 +35,16 @@ Errors look like `{"error": {"code": "permission-denied", "message": "..."}}`.
 | GET | `/v1/auth/me` | |
 | POST | `/v1/auth/password` | `{currentPassword, newPassword}` |
 | POST | `/v1/auth/email` | `{password, newEmail}` |
-| POST | `/v1/auth/password-reset` | `{email}` (token is logged; no mail server yet) |
+| POST | `/v1/auth/password-reset` | `{email}` (emails a link to `/reset-password?token=`; logged when `SMTP_URL` is empty) |
 | POST | `/v1/auth/password-reset/confirm` | `{token, newPassword}` |
-| DELETE | `/v1/auth/me` | deletes the account and its User/Artist/Buyer docs |
+| DELETE | `/v1/auth/me` | deletes the account, its docs, posts, ads, messages and files |
+| GET/POST | `/reset-password` | HTML page where the user picks a new password |
 
 Sign-in responses: `{user: {uid, email, emailVerified}, accessToken, refreshToken, expiresIn}`.
-Access tokens last 1 hour, refresh tokens 30 days.
+Access tokens last 1 hour, refresh tokens 30 days. Sign-in, sign-up and reset are
+rate limited to `AUTH_RATE_LIMIT` attempts per minute (per address and per email);
+every route is limited to 600 requests per minute. A deleted or disabled account's
+tokens stop working at once.
 
 ### Documents
 
@@ -64,19 +68,26 @@ Write transforms: `{"$op": "arrayUnion" | "arrayRemove", "elements": [...]}`,
 Query operators: `== != < <= > >= array-contains array-contains-any in not-in`.
 A bare sub-collection name (`"Artist"`) queries across all users.
 
-Access rules live in `src/rules.ts`; table layout in `src/db/migrations/`.
+Access rules live in `src/rules.ts`; table layout in `src/db/migrations/`. Other users'
+email and phone number are hidden; premium flags and Stripe account fields can only be
+set by the server.
 
 ### Files (replaces Firebase Storage)
 
 | Method | Path | Meaning |
 | --- | --- | --- |
 | PUT | `/v1/files/{path}` | upload raw bytes (set `Content-Type`) → `{path, url, size, contentType}` |
-| GET | `/v1/files/{path}` | public download, supports `Range` (video streaming) |
+| GET | `/v1/files/{path}?t=<token>` | download, supports `Range` (video streaming) |
 | DELETE | `/v1/files/{path}` | owner only |
 
 `users/{uid}/...` can only be written by that user; other paths (`thumbnails/`, `pdf_previews/`)
 belong to whoever uploaded first. Files are stored under `FILES_DIR` (default `data/files`),
-max size `MAX_UPLOAD_MB` (default 200). Links use `PUBLIC_URL`, or the request host when empty.
+max size `MAX_UPLOAD_MB` (default 200), at most `MAX_USER_STORAGE_MB` (default 1024) per user.
+Links use `PUBLIC_URL`, or the request host when empty, and carry a signed token (`t`):
+a file can only be read with that token or by its owner. Only image, video, audio, PDF and
+office/text types are accepted; non-media files are served as downloads.
+Links saved before tokens existed (or before changing `JWT_SECRET`) are fixed with
+`npm run sign-file-urls`.
 
 ### Realtime (replaces Firestore snapshots)
 
@@ -101,12 +112,21 @@ A snapshot is sent when subscribing and every time the result changes. Access ru
 
 | Method | Path | Body |
 | --- | --- | --- |
-| POST | `/v1/stripe/payment-sheet` | `{amount, currency, email?, name?, description?, live?}` → `{success, paymentId, paymentIntent, ephemeralKey, customer}` |
+| POST | `/v1/stripe/payment-sheet` | `{product, target}` → `{success, paymentId, paymentIntent, ephemeralKey, customer, amount}` |
+| POST | `/v1/stripe/confirm` | `{paymentId}` → `{applied}` (checks the payment with Stripe and applies it) |
+| POST | `/v1/stripe/webhook` | Stripe events, signed with `STRIPE_WEBHOOK_SECRET` |
 | POST | `/v1/stripe/call` | `{callName, variables}` → `{statusCode, headers, body}` |
 
-`callName`: `AccountCall`, `CreateAccountLinkCall`, `RetriveAccountInformationCall`, `SessionsCall`.
-Keys come from `STRIPE_SECRET_KEY` / `STRIPE_TEST_SECRET_KEY`; Connect calls use the test key
-unless `STRIPE_CONNECT_MODE=live`.
+Prices are set by the server (`PRODUCTS` in `src/routes/stripe.ts`): `post_basic` and
+`post_premium` (target = the user's own `Post` or `Advertisement`) and `proposal`
+(target = an accepted, unpaid proposal message the user wrote). Once paid, the server
+marks the post premium or the proposal paid; the app never writes those fields.
+
+`callName`: `AccountCall`, `CreateAccountLinkCall`, `RetriveAccountInformationCall`,
+`SessionsCall`; they only act on the caller's own Connect account.
+`STRIPE_MODE=live` uses `STRIPE_SECRET_KEY`, otherwise `STRIPE_TEST_SECRET_KEY`
+(build the app with `--dart-define=STRIPE_LIVE=true` to match).
+Point the Stripe webhook at `{PUBLIC_URL}/v1/stripe/webhook` for `payment_intent.succeeded`.
 
 ## Migrating the data from Firebase
 

@@ -5,14 +5,9 @@ import '/components/post/user_post_view_list/user_post_view_list_widget.dart';
 import '/components/profile/edit_post_overlay/edit_post_overlay_widget.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
-import '/flutter_flow/flutter_flow_widgets.dart';
-import 'dart:ui';
 import '/flutter_flow/custom_functions.dart' as functions;
-import '/backend/api/firestore.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
 import 'user_profile_posts_model.dart';
 export 'user_profile_posts_model.dart';
 
@@ -56,7 +51,7 @@ class _UserProfilePostsWidgetState extends State<UserProfilePostsWidget> {
       stream: queryPostRecord(
         queryBuilder: (postRecord) => postRecord.where(
           'user',
-          isEqualTo: widget!.userRef,
+          isEqualTo: widget.userRef,
         ),
       ),
       builder: (context, snapshot) {
@@ -80,7 +75,7 @@ class _UserProfilePostsWidgetState extends State<UserProfilePostsWidget> {
           width: double.infinity,
           height: double.infinity,
           decoration: BoxDecoration(),
-          child: Container(
+          child: SizedBox(
             width: double.infinity,
             height: double.infinity,
             child: Stack(
@@ -106,7 +101,7 @@ class _UserProfilePostsWidgetState extends State<UserProfilePostsWidget> {
                         final post = containerPostRecordList.toList();
                         if (post.isEmpty) {
                           return Center(
-                            child: Container(
+                            child: SizedBox(
                               width: MediaQuery.sizeOf(context).width * 1.0,
                               height: double.infinity,
                               child: EmptyStateNoPostsWidget(),
@@ -149,7 +144,7 @@ class _UserProfilePostsWidgetState extends State<UserProfilePostsWidget> {
                                   builder: (context) {
                                     return Padding(
                                       padding: MediaQuery.viewInsetsOf(context),
-                                      child: Container(
+                                      child: SizedBox(
                                         height:
                                             MediaQuery.sizeOf(context).height *
                                                 1.0,
@@ -181,7 +176,7 @@ class _UserProfilePostsWidgetState extends State<UserProfilePostsWidget> {
                                   ],
                                   borderRadius: BorderRadius.circular(8.0),
                                 ),
-                                child: Container(
+                                child: SizedBox(
                                   width: MediaQuery.sizeOf(context).width * 1.0,
                                   height:
                                       MediaQuery.sizeOf(context).height * 1.0,
@@ -226,7 +221,7 @@ class _UserProfilePostsWidgetState extends State<UserProfilePostsWidget> {
                                       ),
                                       Stack(
                                         children: [
-                                          if (widget!.userRef ==
+                                          if (widget.userRef ==
                                               currentUserReference)
                                             Align(
                                               alignment: AlignmentDirectional(
@@ -295,7 +290,7 @@ class _UserProfilePostsWidgetState extends State<UserProfilePostsWidget> {
                                                 ),
                                               ),
                                             ),
-                                          if (widget!.userRef !=
+                                          if (widget.userRef !=
                                               currentUserReference)
                                             Align(
                                               alignment: AlignmentDirectional(
@@ -304,7 +299,7 @@ class _UserProfilePostsWidgetState extends State<UserProfilePostsWidget> {
                                                 padding: EdgeInsetsDirectional
                                                     .fromSTEB(
                                                         0.0, 5.0, 5.0, 0.0),
-                                                child: Container(
+                                                child: SizedBox(
                                                   width: 30.0,
                                                   height: 30.0,
                                                   child: Stack(

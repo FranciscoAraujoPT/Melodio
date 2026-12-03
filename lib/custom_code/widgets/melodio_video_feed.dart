@@ -1,28 +1,23 @@
 // Automatic FlutterFlow imports
 import '/backend/backend.dart';
-import '/backend/schema/structs/index.dart';
-import '/backend/schema/enums/enums.dart';
-import '/flutter_flow/flutter_flow_theme.dart';
-import '/flutter_flow/flutter_flow_util.dart';
 import 'index.dart'; // Imports other custom widgets
-import '/custom_code/actions/index.dart'; // Imports custom actions
-import '/flutter_flow/custom_functions.dart'; // Imports custom functions
+// Imports custom actions
+// Imports custom functions
 import 'package:flutter/material.dart' hide RepeatMode;
 // Begin custom widget code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
 import 'dart:math';
-import '/backend/api/firestore.dart';
 import 'video_feed.dart';
 
 class MelodioVideoFeed extends StatelessWidget {
   const MelodioVideoFeed({
-    Key? key,
+    super.key,
     this.width,
     this.height,
     this.filters,
     this.emptyStateBuilder,
-  }) : super(key: key);
+  });
 
   final double? width;
   final double? height;
@@ -32,9 +27,9 @@ class MelodioVideoFeed extends StatelessWidget {
   // Recency boost (decays over 24h)
   double _computeRecencyBoost(dynamic createdAt) {
     DateTime created;
-    if (createdAt == null)
+    if (createdAt == null) {
       created = DateTime.now();
-    else if (createdAt is Timestamp)
+    } else if (createdAt is Timestamp)
       created = createdAt.toDate();
     else if (createdAt is DateTime)
       created = createdAt;
@@ -86,7 +81,20 @@ class MelodioVideoFeed extends StatelessWidget {
   Future<List<PostRecord>> _loadBatch(int offset, int limit) async {
     final firestore = FirebaseFirestore.instance;
     final snap = await firestore.collection('Post').get();
-    final posts = snap.docs.map((d) => PostRecord.fromSnapshot(d)).toList();
+    var posts = snap.docs.map((d) => PostRecord.fromSnapshot(d)).toList();
+
+    // Leave out posts of people who set their profile as invisible.
+    final creators = {for (final p in posts) if (p.user != null) p.user!};
+    final hidden = <DocumentReference>{};
+    await Future.wait(creators.map((ref) async {
+      try {
+        final u = await UserRecord.getDocumentOnce(ref);
+        if (u.hasVisibility() && !u.visibility) hidden.add(ref);
+      } catch (_) {
+        hidden.add(ref); // deleted or unreadable creator
+      }
+    }));
+    posts = posts.where((p) => !hidden.contains(p.user)).toList();
 
     // Fetch creator locations if needed
     final Map<String, LatLng?> creatorLocations = {};
@@ -101,22 +109,26 @@ class MelodioVideoFeed extends StatelessWidget {
 
 // Apply strict filters
     final filtered = posts.where((p) {
-      final videos = p.mediaContent?.videos ?? [];
+      final videos = p.mediaContent.videos ?? [];
       if (videos.isEmpty) return false;
 
-      if (filters?.instruments?.isNotEmpty ?? false) {
+      if (filters?.instruments.isNotEmpty ?? false) {
         if (!(p.instruments ?? [])
-            .any((i) => filters!.instruments!.contains(i))) return false;
-      }
-      if (filters?.styles?.isNotEmpty ?? false) {
-        if (!(p.styles ?? []).any((s) => filters!.styles!.contains(s)))
+            .any((i) => filters!.instruments.contains(i))) {
           return false;
+        }
+      }
+      if (filters?.styles.isNotEmpty ?? false) {
+        if (!(p.styles ?? []).any((s) => filters!.styles.contains(s))) {
+          return false;
+        }
       }
       if (filters?.location != null && filters?.radiusKm != null) {
         final loc = creatorLocations[p.reference.id];
         if (loc == null) return false;
-        if (_distanceKm(filters!.location!, loc) > filters!.radiusKm!)
+        if (_distanceKm(filters!.location!, loc) > filters!.radiusKm) {
           return false;
+        }
       }
       return true;
     }).toList();
@@ -129,10 +141,10 @@ class MelodioVideoFeed extends StatelessWidget {
       final likes = post.likes ?? <DocumentReference>[];
 
       final overlapInst = instruments
-          .where((i) => filters?.instruments?.any((f) => f.id == i.id) ?? false)
+          .where((i) => filters?.instruments.any((f) => f.id == i.id) ?? false)
           .length;
       final overlapStyles = styles
-          .where((s) => filters?.styles?.any((f) => f.id == s.id) ?? false)
+          .where((s) => filters?.styles.any((f) => f.id == s.id) ?? false)
           .length;
 
       final recencyBoost = _computeRecencyBoost(post.createdAt);
@@ -167,7 +179,7 @@ class MelodioVideoFeed extends StatelessWidget {
                           size: 60, color: Colors.white54),
                       SizedBox(height: 16),
                       Text(
-                        'No videos available',
+                        'Ainda não há vídeos.',
                         style: TextStyle(color: Colors.white54, fontSize: 18),
                       ),
                     ],

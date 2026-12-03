@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import '/backend/api/api_client.dart';
 import '/backend/backend.dart';
 import '../auth_manager.dart';
-import '../base_auth_user_provider.dart';
 import 'api_user_provider.dart';
 import 'auth_exception.dart';
 import 'auth_util.dart' show currentUserDocument;
@@ -59,7 +58,7 @@ class ApiAuthManager extends AuthManager with EmailSignInManager {
       await authCall(() async => currentUser?.delete());
       currentUserDocument = null;
     } on FirebaseAuthException catch (e) {
-      _showError(context, 'Error: ${e.message}', onError, showErrorSnackbar);
+      _showError(context, 'Erro: ${e.message}', onError, showErrorSnackbar);
     }
   }
 
@@ -73,7 +72,7 @@ class ApiAuthManager extends AuthManager with EmailSignInManager {
     try {
       await authCall(() async => currentUser?.updateEmail(email));
     } on FirebaseAuthException catch (e) {
-      _showError(context, 'Error: ${e.message}', onError, showErrorSnackbar);
+      _showError(context, 'Erro: ${e.message}', onError, showErrorSnackbar);
     }
   }
 
@@ -118,12 +117,12 @@ class ApiAuthManager extends AuthManager with EmailSignInManager {
       await authCall(() => _api.request('POST', '/v1/auth/password-reset',
           body: {'email': email}, authenticated: false));
     } on FirebaseAuthException catch (e) {
-      _showError(context, 'Error: ${e.message}', onError, showErrorSnackbar);
+      _showError(context, 'Erro: ${e.message}', onError, showErrorSnackbar);
       return null;
     }
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Password reset email sent')),
+        const SnackBar(content: Text('Se o email estiver registado, vais receber um link para definir uma nova password.')),
       );
     }
   }
@@ -170,10 +169,10 @@ class ApiAuthManager extends AuthManager with EmailSignInManager {
       return user;
     } on FirebaseAuthException catch (e) {
       final errorMsg = switch (e.code) {
-        'email-already-in-use' => 'Error: The email is already in use by a different account',
+        'email-already-in-use' => 'Este email já está registado.',
         'invalid-credential' =>
-          'Error: The supplied auth credential is incorrect, malformed or has expired',
-        _ => 'Error: ${e.message}',
+          'Email ou password incorretos.',
+        _ => 'Erro: ${e.message}',
       };
       if (context.mounted) _showError(context, errorMsg, onError, showErrorSnackbar);
       return null;

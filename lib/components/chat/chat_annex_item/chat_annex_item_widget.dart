@@ -3,14 +3,9 @@ import '/backend/schema/structs/index.dart';
 import '/components/chat/proposal/proposal_widget.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
-import '/flutter_flow/flutter_flow_widgets.dart';
 import '/flutter_flow/upload_data.dart';
-import 'dart:ui';
 import '/flutter_flow/custom_functions.dart' as functions;
-import '/backend/api/firestore.dart';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
 import 'chat_annex_item_model.dart';
 export 'chat_annex_item_model.dart';
 
@@ -76,10 +71,14 @@ class _ChatAnnexItemWidgetState extends State<ChatAnnexItemWidget> {
           mainAxisSize: MainAxisSize.max,
           mainAxisAlignment: MainAxisAlignment.start,
           children: [
-            Icon(
-              Icons.keyboard_arrow_down_rounded,
-              color: FlutterFlowTheme.of(context).primary,
-              size: 48.0,
+            IconButton(
+              tooltip: 'Fechar',
+              onPressed: () => Navigator.pop(context),
+              icon: Icon(
+                Icons.keyboard_arrow_down_rounded,
+                color: FlutterFlowTheme.of(context).primary,
+                size: 48.0,
+              ),
             ),
             Expanded(
               child: Padding(
@@ -131,7 +130,7 @@ class _ChatAnnexItemWidgetState extends State<ChatAnnexItemWidget> {
                             try {
                               showUploadMessage(
                                 context,
-                                'Uploading file...',
+                                'A carregar ficheiro...',
                                 showLoading: true,
                               );
                               selectedUploadedFiles = selectedMedia
@@ -168,17 +167,16 @@ class _ChatAnnexItemWidgetState extends State<ChatAnnexItemWidget> {
                                 _model.uploadedFileUrl_uploadDataMedia =
                                     downloadUrls.first;
                               });
-                              showUploadMessage(context, 'Success!');
+                              showUploadMessage(context, 'Concluído!');
                             } else {
                               safeSetState(() {});
                               showUploadMessage(
-                                  context, 'Failed to upload data');
+                                  context, 'Não foi possível carregar o ficheiro.');
                               return;
                             }
                           }
 
-                          if (_model.uploadedFileUrl_uploadDataMedia != null &&
-                              _model.uploadedFileUrl_uploadDataMedia != '') {
+                          if (_model.uploadedFileUrl_uploadDataMedia != '') {
                             if (functions.getMediaType(
                                     _model.uploadedFileUrl_uploadDataMedia) ==
                                 0) {
@@ -247,7 +245,7 @@ class _ChatAnnexItemWidgetState extends State<ChatAnnexItemWidget> {
                                   0.0,
                                   0.0),
                               child: Text(
-                                'Adicionar mídia',
+                                'Adicionar multimédia',
                                 style: FlutterFlowTheme.of(context)
                                     .bodyMedium
                                     .override(
@@ -291,7 +289,7 @@ class _ChatAnnexItemWidgetState extends State<ChatAnnexItemWidget> {
                             try {
                               showUploadMessage(
                                 context,
-                                'Uploading file...',
+                                'A carregar ficheiro...',
                                 showLoading: true,
                               );
                               selectedUploadedFiles = selectedFiles
@@ -327,20 +325,19 @@ class _ChatAnnexItemWidgetState extends State<ChatAnnexItemWidget> {
                               });
                               showUploadMessage(
                                 context,
-                                'Success!',
+                                'Concluído!',
                               );
                             } else {
                               safeSetState(() {});
                               showUploadMessage(
                                 context,
-                                'Failed to upload file',
+                                'Não foi possível carregar o ficheiro.',
                               );
                               return;
                             }
                           }
 
-                          if (_model.uploadedFileUrl_uploadDataFile != null &&
-                              _model.uploadedFileUrl_uploadDataFile != '') {
+                          if (_model.uploadedFileUrl_uploadDataFile != '') {
                             Navigator.pop(
                                 context,
                                 ChatUploadedFileStruct(
@@ -406,11 +403,11 @@ class _ChatAnnexItemWidgetState extends State<ChatAnnexItemWidget> {
                             builder: (context) {
                               return Padding(
                                 padding: MediaQuery.viewInsetsOf(context),
-                                child: Container(
+                                child: SizedBox(
                                   height:
                                       MediaQuery.sizeOf(context).height * 1.0,
                                   child: ProposalWidget(
-                                    usersRef: widget!.usersRef!,
+                                    usersRef: widget.usersRef!,
                                   ),
                                 ),
                               );

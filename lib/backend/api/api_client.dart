@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Base URL of the Melodio API server.
@@ -101,11 +102,40 @@ class ApiClient {
   /// Emits whenever the user signs in, signs out or the token is refreshed.
   Stream<ApiSession?> get sessionChanges => _sessionController.stream;
 
+  /// The session (with its refresh token) is kept in the platform's encrypted
+  /// storage on Android/iOS (Keystore/Keychain). On the web there is no such
+  /// store, so it stays in the browser's local storage.
+  static const _secure = FlutterSecureStorage();
+
+  Future<String?> _readSaved() async {
+    if (kIsWeb) return (await SharedPreferences.getInstance()).getString(_sessionKey);
+    final value = await _secure.read(key: _sessionKey);
+    if (value != null) return value;
+    // One-time move of a session saved by older versions in plain preferences.
+    final prefs = await SharedPreferences.getInstance();
+    final old = prefs.getString(_sessionKey);
+    if (old != null) {
+      await _secure.write(key: _sessionKey, value: old);
+      await prefs.remove(_sessionKey);
+    }
+    return old;
+  }
+
+  Future<void> _writeSaved(String? value) async {
+    if (kIsWeb) {
+      final prefs = await SharedPreferences.getInstance();
+      value == null ? await prefs.remove(_sessionKey) : await prefs.setString(_sessionKey, value);
+      return;
+    }
+    value == null
+        ? await _secure.delete(key: _sessionKey)
+        : await _secure.write(key: _sessionKey, value: value);
+  }
+
   /// Restores the saved session. Call once before runApp().
   Future<void> init() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final saved = prefs.getString(_sessionKey);
+      final saved = await _readSaved();
       if (saved != null) {
         _session = ApiSession.fromJson(jsonDecode(saved) as Map<String, dynamic>);
       }
@@ -119,12 +149,7 @@ class ApiClient {
     _session = session;
     _sessionController.add(session);
     try {
-      final prefs = await SharedPreferences.getInstance();
-      if (session == null) {
-        await prefs.remove(_sessionKey);
-      } else {
-        await prefs.setString(_sessionKey, jsonEncode(session.toJson()));
-      }
+      await _writeSaved(session == null ? null : jsonEncode(session.toJson()));
     } catch (e) {
       debugPrint('Could not save session: $e');
     }

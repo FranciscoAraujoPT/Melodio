@@ -14,19 +14,24 @@
     "start": "tsx src/index.ts",
     "typecheck": "tsc --noEmit",
     "test": "node --import tsx --test --test-concurrency=1 test/*.test.ts",
-    "migrate:firebase": "tsx src/scripts/migrate-firebase.ts"
+    "migrate:firebase": "tsx src/scripts/migrate-firebase.ts",
+    "sign-file-urls": "tsx src/scripts/sign-file-urls.ts"
   },
   "dependencies": {
     "@fastify/cors": "11.4.3",
+    "@fastify/helmet": "13.2.0",
+    "@fastify/rate-limit": "11.2.2",
     "@fastify/static": "11.0.0",
     "@fastify/websocket": "11.3.8",
     "fastify": "5.12.8",
     "jsonwebtoken": "9.0.3",
+    "nodemailer": "10.4.1",
     "pg": "8.23.1"
   },
   "devDependencies": {
     "@types/jsonwebtoken": "9.0.10",
     "@types/node": "22.20.7",
+    "@types/nodemailer": "8.0.2",
     "@types/pg": "8.23.1",
     "@types/ws": "8.18.2",
     "embedded-postgres": "17.12.0-beta.19",

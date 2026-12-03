@@ -4,14 +4,9 @@ import '/flutter_flow/flutter_flow_icon_button.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
-import 'dart:math';
-import 'dart:ui';
 import '/custom_code/actions/index.dart' as actions;
 import 'package:flutter/material.dart';
-import 'package:flutter/scheduler.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
 import 'change_password_model.dart';
 export 'change_password_model.dart';
 
@@ -212,7 +207,7 @@ class _ChangePasswordWidgetState extends State<ChangePasswordWidget>
                                               0.05,
                                           0.0,
                                         )),
-                                    child: Container(
+                                    child: SizedBox(
                                       width: MediaQuery.sizeOf(context).width *
                                           0.8,
                                       child: TextFormField(
@@ -376,7 +371,7 @@ class _ChangePasswordWidgetState extends State<ChangePasswordWidget>
                                               0.01,
                                           0.0,
                                         )),
-                                    child: Container(
+                                    child: SizedBox(
                                       width: MediaQuery.sizeOf(context).width *
                                           0.8,
                                       child: TextFormField(
@@ -505,7 +500,7 @@ class _ChangePasswordWidgetState extends State<ChangePasswordWidget>
                                               0.05,
                                           0.0,
                                         )),
-                                    child: Container(
+                                    child: SizedBox(
                                       width: MediaQuery.sizeOf(context).width *
                                           0.8,
                                       child: TextFormField(

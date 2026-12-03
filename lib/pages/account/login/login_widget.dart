@@ -4,15 +4,10 @@ import '/flutter_flow/flutter_flow_icon_button.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
-import 'dart:ui';
 import '/index.dart';
-import '/backend/api/firestore.dart';
 import 'package:collection/collection.dart';
 import 'package:easy_debounce/easy_debounce.dart';
-import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
 import 'login_model.dart';
 export 'login_model.dart';
 
@@ -48,6 +43,55 @@ class _LoginWidgetState extends State<LoginWidget> {
     _model.dispose();
 
     super.dispose();
+  }
+
+  Future<void> _login() async {
+    var shouldSetState = false;
+    if (_model.formKey.currentState == null ||
+        !_model.formKey.currentState!.validate()) {
+      return;
+    }
+    if ((_model.emailTextController.text != '') &&
+        (_model.passwordTextController.text != '')) {
+      GoRouter.of(context).prepareAuthEvent();
+
+      final user = await authManager.signInWithEmail(
+        context,
+        _model.emailTextController.text,
+        _model.passwordTextController.text,
+      );
+      if (user == null) {
+        return;
+      }
+
+      _model.user = await queryUserRecordOnce(
+        queryBuilder: (userRecord) => userRecord.where(
+          'uid',
+          isEqualTo: currentUserUid,
+        ),
+        singleRecord: true,
+      ).then((s) => s.firstOrNull);
+      shouldSetState = true;
+
+      context.pushNamedAuth(HomePageWidget.routeName, context.mounted);
+    } else {
+      if (shouldSetState) safeSetState(() {});
+      return;
+    }
+
+    if (shouldSetState) safeSetState(() {});
+  }
+
+  /// Sends a password reset link to the email typed in the form.
+  Future<void> _forgotPassword() async {
+    final email = _model.emailTextController?.text.trim() ?? '';
+    if (email.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Escreve primeiro o teu email.')),
+      );
+      return;
+    }
+    await authManager.resetPassword(email: email, context: context);
   }
 
   @override
@@ -159,7 +203,7 @@ class _LoginWidgetState extends State<LoginWidget> {
                                       MediaQuery.sizeOf(context).height * 0.025,
                                       0.0,
                                     )),
-                                child: Container(
+                                child: SizedBox(
                                   width: MediaQuery.sizeOf(context).width * 0.8,
                                   child: TextFormField(
                                     controller: _model.emailTextController,
@@ -282,10 +326,11 @@ class _LoginWidgetState extends State<LoginWidget> {
                                       MediaQuery.sizeOf(context).height * 0.025,
                                       0.0,
                                     )),
-                                child: Container(
+                                child: SizedBox(
                                   width: MediaQuery.sizeOf(context).width * 0.8,
                                   child: TextFormField(
                                     controller: _model.passwordTextController,
+                                    onFieldSubmitted: (_) => _login(),
                                     focusNode: _model.passwordFocusNode,
                                     autofocus: false,
                                     autofillHints: [AutofillHints.password],
@@ -381,66 +426,47 @@ class _LoginWidgetState extends State<LoginWidget> {
                             ],
                           ),
                         ),
-                        FFButtonWidget(
-                          onPressed: () async {
-                            var _shouldSetState = false;
-                            if (_model.formKey.currentState == null ||
-                                !_model.formKey.currentState!.validate()) {
-                              return;
-                            }
-                            if ((_model.emailTextController.text != null &&
-                                    _model.emailTextController.text != '') &&
-                                (_model.passwordTextController.text != null &&
-                                    _model.passwordTextController.text != '')) {
-                              GoRouter.of(context).prepareAuthEvent();
-
-                              final user = await authManager.signInWithEmail(
-                                context,
-                                _model.emailTextController.text,
-                                _model.passwordTextController.text,
-                              );
-                              if (user == null) {
-                                return;
-                              }
-
-                              _model.user = await queryUserRecordOnce(
-                                queryBuilder: (userRecord) => userRecord.where(
-                                  'uid',
-                                  isEqualTo: currentUserUid,
-                                ),
-                                singleRecord: true,
-                              ).then((s) => s.firstOrNull);
-                              _shouldSetState = true;
-
-                              context.pushNamedAuth(
-                                  HomePageWidget.routeName, context.mounted);
-                            } else {
-                              if (_shouldSetState) safeSetState(() {});
-                              return;
-                            }
-
-                            if (_shouldSetState) safeSetState(() {});
-                          },
-                          text: 'Entrar',
-                          options: FFButtonOptions(
-                            width: MediaQuery.sizeOf(context).width * 0.3,
-                            height: 45.0,
-                            padding: EdgeInsetsDirectional.fromSTEB(
-                                16.0, 0.0, 16.0, 0.0),
-                            iconPadding: EdgeInsetsDirectional.fromSTEB(
-                                0.0, 0.0, 0.0, 0.0),
-                            color: FlutterFlowTheme.of(context).tertiary,
-                            textStyle: FlutterFlowTheme.of(context)
-                                .titleSmall
-                                .override(
-                                  fontFamily: 'Poppins',
-                                  color: Colors.white,
-                                  letterSpacing: 0.0,
-                                  fontWeight: FontWeight.normal,
-                                ),
-                            elevation: 0.0,
-                            borderRadius: BorderRadius.circular(8.0),
-                          ),
+                        Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            TextButton(
+                              onPressed: _forgotPassword,
+                              child: Text('Esqueci-me da password',
+                                  style: FlutterFlowTheme.of(context)
+                                      .bodyMedium
+                                      .override(
+                                          fontFamily: 'Poppins',
+                                          letterSpacing: 0.0,
+                                          decoration:
+                                              TextDecoration.underline)),
+                            ),
+                            const SizedBox(height: 8.0),
+                            FFButtonWidget(
+                              onPressed: () async {
+                                await _login();
+                              },
+                              text: 'Entrar',
+                              options: FFButtonOptions(
+                                width: MediaQuery.sizeOf(context).width * 0.3,
+                                height: 45.0,
+                                padding: EdgeInsetsDirectional.fromSTEB(
+                                    16.0, 0.0, 16.0, 0.0),
+                                iconPadding: EdgeInsetsDirectional.fromSTEB(
+                                    0.0, 0.0, 0.0, 0.0),
+                                color: FlutterFlowTheme.of(context).tertiary,
+                                textStyle: FlutterFlowTheme.of(context)
+                                    .titleSmall
+                                    .override(
+                                      fontFamily: 'Poppins',
+                                      color: Colors.white,
+                                      letterSpacing: 0.0,
+                                      fontWeight: FontWeight.normal,
+                                    ),
+                                elevation: 0.0,
+                                borderRadius: BorderRadius.circular(8.0),
+                              ),
+                            ),
+                          ],
                         ),
                         Align(
                           alignment: AlignmentDirectional(0.0, 1.0),

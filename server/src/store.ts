@@ -8,7 +8,7 @@ import type { AuthUser } from './auth/tokens.ts';
 import type { Db } from './db/pool.ts';
 import { badRequest, forbidden, notFound, conflict } from './errors.ts';
 import { docPath, newId, parseDocPath, type CollectionLocation, type DocLocation } from './paths.ts';
-import { rules, type RuleContext } from './rules.ts';
+import { redactData, rules, type RuleContext } from './rules.ts';
 import { q, type CollectionDef, type FieldDef } from './schema.ts';
 import {
   applyWrite,
@@ -117,10 +117,9 @@ export class Store {
       return null;
     }
     const doc = this.toDoc(loc.collection, row);
-    if (!(await rules[loc.collection.name].read(this.ruleContext(auth), loc, doc.data))) {
-      throw forbidden();
-    }
-    return doc;
+    const ctx = this.ruleContext(auth);
+    if (!(await rules[loc.collection.name].read(ctx, loc, doc.data))) throw forbidden();
+    return { ...doc, data: redactData(ctx, loc, doc.data) };
   }
 
   // ------------------------------------------------------------ writes
@@ -180,6 +179,23 @@ export class Store {
     if (deleted) this.emit(loc, null);
   }
 
+  /**
+   * Writes without rule checks: only for the server's own changes (premium
+   * after a verified payment, Stripe account ids, account deletion cleanup).
+   */
+  async adminWrite(path: string, patch: unknown, mode: WriteMode): Promise<Doc> {
+    const loc = parseDocPath(path);
+    const doc = await this.transaction(async (c) => {
+      const row = await this.loadRow(c, loc, true);
+      if (mode === 'update' && !row) throw notFound(`No document to update: ${loc.path}`);
+      const before = row ? rowToData(loc.collection, row) : null;
+      const after = applyWrite(before, patch, mode);
+      return this.toDoc(loc.collection, await upsertRow(c, loc, after));
+    });
+    this.emit(loc, doc);
+    return doc;
+  }
+
   /** Deletes without rule checks (server-side cleanup, e.g. account deletion). */
   async adminDelete(path: string): Promise<void> {
     const loc = parseDocPath(path);
@@ -203,13 +219,35 @@ export class Store {
 
   // ------------------------------------------------------------ queries
 
+  /** Private fields can't be used to filter other users' documents (e.g. probe emails). */
+  private checkPrivateFilters(spec: QuerySpec) {
+    const hidden = rules[spec.target.collection.name].privateFields ?? [];
+    const used = [...spec.where.map((w) => w.field), ...spec.orderBy.map((o) => o.field)];
+    if (used.some((f) => hidden.includes(f))) {
+      throw forbidden(`Queries can't use private fields (${hidden.join(', ')}).`);
+    }
+  }
+
   async query(auth: AuthUser | null, spec: QuerySpec): Promise<Doc[]> {
+    this.checkPrivateFilters(spec);
     const { sql, params } = buildQuery(spec);
     const { rows } = await this.db.query(sql, params);
     return this.filterReadable(auth, spec.target.collection, rows);
   }
 
   async count(auth: AuthUser | null, spec: QuerySpec): Promise<number> {
+    const r = rules[spec.target.collection.name];
+    // When reading doesn't depend on the document, Postgres can count directly.
+    if (r.readAll) {
+      this.checkPrivateFilters(spec);
+      if (!(await r.read(this.ruleContext(auth), null as never, {}))) return 0;
+      const { sql, params } = buildQuery(spec);
+      const { rows } = await this.db.query<{ n: number }>(
+        `SELECT count(*)::int AS n FROM (${sql}) t`,
+        params,
+      );
+      return rows[0].n;
+    }
     return (await this.query(auth, spec)).length;
   }
 
@@ -223,7 +261,10 @@ export class Store {
     const out: Doc[] = [];
     for (const row of rows) {
       const doc = this.toDoc(coll, row);
-      if (await rules[coll.name].read(ctx, parseDocPath(doc.path), doc.data)) out.push(doc);
+      const loc = parseDocPath(doc.path);
+      if (await rules[coll.name].read(ctx, loc, doc.data)) {
+        out.push({ ...doc, data: redactData(ctx, loc, doc.data) });
+      }
     }
     return out;
   }

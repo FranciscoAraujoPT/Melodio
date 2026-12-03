@@ -1,17 +1,12 @@
 // Automatic FlutterFlow imports
 import '/backend/backend.dart';
-import '/backend/schema/structs/index.dart';
-import '/backend/schema/enums/enums.dart';
-import '/flutter_flow/flutter_flow_theme.dart';
-import '/flutter_flow/flutter_flow_util.dart';
-import 'index.dart'; // Imports other custom widgets
-import '/custom_code/actions/index.dart'; // Imports custom actions
-import '/flutter_flow/custom_functions.dart'; // Imports custom functions
+// Imports other custom widgets
+// Imports custom actions
+// Imports custom functions
 import 'package:flutter/material.dart' hide RepeatMode;
 // Begin custom widget code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
-import '/backend/api/firestore.dart';
 
 class MusicalStylesText extends StatelessWidget {
   final List<DocumentReference> stylesRefs;
@@ -21,13 +16,13 @@ class MusicalStylesText extends StatelessWidget {
   final Color fontColor;
 
   const MusicalStylesText({
-    Key? key,
+    super.key,
     required this.stylesRefs,
     this.width = double.infinity,
     this.height = 40,
     this.fontSize = 14,
     this.fontColor = Colors.black,
-  }) : super(key: key);
+  });
 
   Future<String> _getMusicalStylesNamesString() async {
     if (stylesRefs.isEmpty) return 'Sem informação';

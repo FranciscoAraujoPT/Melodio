@@ -1,22 +1,17 @@
 import '/auth/api_auth/auth_util.dart';
 import '/backend/backend.dart';
-import '/backend/schema/enums/enums.dart';
+import '/components/chat/proposal/proposal_actions_widget.dart';
 import '/flutter_flow/flutter_flow_google_map.dart';
 import '/flutter_flow/flutter_flow_media_display.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_video_player.dart';
-import '/flutter_flow/flutter_flow_widgets.dart';
-import 'dart:ui';
 import '/index.dart';
-import '/backend/api/firestore.dart';
 import 'package:auto_size_text/auto_size_text.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
 import 'chat_thread_update_model.dart';
 export 'chat_thread_update_model.dart';
 
@@ -48,9 +43,15 @@ class _ChatThreadUpdateWidgetState extends State<ChatThreadUpdateWidget> {
 
     // On component load action.
     SchedulerBinding.instance.addPostFrameCallback((_) async {
-      if (widget!.chatMessagesRef?.proposal != null) {
-        _model.ad = await AdvertisementRecord.getDocumentOnce(
-            widget!.chatMessagesRef!.proposal.ad!);
+      // Only proposals linked to an ad have one to load (`proposal` is never
+      // null, so the old check threw for every ordinary message).
+      final adRef = widget.chatMessagesRef?.proposal.ad;
+      if (adRef != null) {
+        _model.ad = await AdvertisementRecord.getDocumentOnce(adRef);
+        // The text fields were created before the ad loaded.
+        _model.descriptionTextController1?.text = _model.ad?.description ?? '';
+        _model.descriptionTextController2?.text = _model.ad?.description ?? '';
+        safeSetState(() {});
       }
     });
 
@@ -68,8 +69,8 @@ class _ChatThreadUpdateWidgetState extends State<ChatThreadUpdateWidget> {
 
     _model.priceTextController1 ??= TextEditingController(
         text: valueOrDefault<String>(
-      '${widget!.chatMessagesRef?.proposal?.suggestedPrice?.toString()}€',
-      'Error',
+      '${widget.chatMessagesRef?.proposal.suggestedPrice.toString()}€',
+      'Erro',
     ));
     _model.priceFocusNode1 ??= FocusNode();
 
@@ -87,8 +88,8 @@ class _ChatThreadUpdateWidgetState extends State<ChatThreadUpdateWidget> {
 
     _model.priceTextController2 ??= TextEditingController(
         text: valueOrDefault<String>(
-      '${widget!.chatMessagesRef?.proposal?.suggestedPrice?.toString()}€',
-      'Error',
+      '${widget.chatMessagesRef?.proposal.suggestedPrice.toString()}€',
+      'Erro',
     ));
     _model.priceFocusNode2 ??= FocusNode();
   }
@@ -106,8 +107,8 @@ class _ChatThreadUpdateWidgetState extends State<ChatThreadUpdateWidget> {
       mainAxisSize: MainAxisSize.max,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if ((widget!.chatMessagesRef?.user != currentUserReference) &&
-            (widget!.chatMessagesRef?.isNotification == false))
+        if ((widget.chatMessagesRef?.user != currentUserReference) &&
+            (widget.chatMessagesRef?.isNotification == false))
           Padding(
             padding: EdgeInsetsDirectional.fromSTEB(0.0, 0.0, 0.0, 1.0),
             child: Container(
@@ -122,9 +123,9 @@ class _ChatThreadUpdateWidgetState extends State<ChatThreadUpdateWidget> {
                 padding: EdgeInsetsDirectional.fromSTEB(12.0, 12.0, 12.0, 0.0),
                 child: FutureBuilder<UserRecord>(
                   future: _model.chatUser(
-                    uniqueQueryKey: widget!.chatMessagesRef?.reference.id,
+                    uniqueQueryKey: widget.chatMessagesRef?.reference.id,
                     requestFn: () => UserRecord.getDocumentOnce(
-                        widget!.chatMessagesRef!.user!),
+                        widget.chatMessagesRef!.user!),
                   ),
                   builder: (context, snapshot) {
                     // Customize what your widget looks like when it's loading.
@@ -188,8 +189,7 @@ class _ChatThreadUpdateWidgetState extends State<ChatThreadUpdateWidget> {
                               ),
                               child: Builder(
                                 builder: (context) {
-                                  if (otherUserUserRecord.photoUrl != null &&
-                                      otherUserUserRecord.photoUrl != '') {
+                                  if (otherUserUserRecord.photoUrl != '') {
                                     return Padding(
                                       padding: EdgeInsets.all(2.0),
                                       child: ClipRRect(
@@ -275,7 +275,7 @@ class _ChatThreadUpdateWidgetState extends State<ChatThreadUpdateWidget> {
                                     Text(
                                       valueOrDefault<String>(
                                         dateTimeFormat("relative",
-                                            widget!.chatMessagesRef?.timestamp),
+                                            widget.chatMessagesRef?.timestamp),
                                         '--',
                                       ),
                                       style: FlutterFlowTheme.of(context)
@@ -319,11 +319,11 @@ class _ChatThreadUpdateWidgetState extends State<ChatThreadUpdateWidget> {
                                     children: [
                                       Builder(
                                         builder: (context) {
-                                          if (widget!.chatMessagesRef?.proposal
-                                                      ?.suggestedTitle !=
+                                          if (widget.chatMessagesRef?.proposal
+                                                      .suggestedTitle !=
                                                   null &&
-                                              widget!.chatMessagesRef?.proposal
-                                                      ?.suggestedTitle !=
+                                              widget.chatMessagesRef?.proposal
+                                                      .suggestedTitle !=
                                                   '') {
                                             return Column(
                                               mainAxisSize: MainAxisSize.max,
@@ -332,7 +332,7 @@ class _ChatThreadUpdateWidgetState extends State<ChatThreadUpdateWidget> {
                                               children: [
                                                 SelectionArea(
                                                     child: AutoSizeText(
-                                                  widget!.chatMessagesRef!.text,
+                                                  widget.chatMessagesRef!.text,
                                                   textAlign: TextAlign.start,
                                                   style: FlutterFlowTheme.of(
                                                           context)
@@ -380,10 +380,10 @@ class _ChatThreadUpdateWidgetState extends State<ChatThreadUpdateWidget> {
                                                                       null
                                                                   ? _model
                                                                       .ad?.title
-                                                                  : widget!
+                                                                  : widget
                                                                       .chatMessagesRef
                                                                       ?.proposal
-                                                                      ?.suggestedTitle,
+                                                                      .suggestedTitle,
                                                               'Erro',
                                                             ),
                                                             style: FlutterFlowTheme
@@ -456,7 +456,7 @@ class _ChatThreadUpdateWidgetState extends State<ChatThreadUpdateWidget> {
                                                                             0.0,
                                                                           )),
                                                                   child:
-                                                                      Container(
+                                                                      SizedBox(
                                                                     width: MediaQuery.sizeOf(context)
                                                                             .width *
                                                                         0.8,
@@ -648,10 +648,10 @@ class _ChatThreadUpdateWidgetState extends State<ChatThreadUpdateWidget> {
                                                                   child: Builder(
                                                                       builder:
                                                                           (context) {
-                                                                    final _googleMapMarker = _model
+                                                                    final googleMapMarker = _model
                                                                         .ad
                                                                         ?.location
-                                                                        ?.latlng;
+                                                                        .latlng;
                                                                     return FlutterFlowGoogleMap(
                                                                       controller:
                                                                           _model
@@ -664,11 +664,11 @@ class _ChatThreadUpdateWidgetState extends State<ChatThreadUpdateWidget> {
                                                                           .location
                                                                           .latlng!,
                                                                       markers: [
-                                                                        if (_googleMapMarker !=
+                                                                        if (googleMapMarker !=
                                                                             null)
                                                                           FlutterFlowMarker(
-                                                                            _googleMapMarker.serialize(),
-                                                                            _googleMapMarker,
+                                                                            googleMapMarker.serialize(),
+                                                                            googleMapMarker,
                                                                           ),
                                                                       ],
                                                                       markerColor:
@@ -763,7 +763,7 @@ class _ChatThreadUpdateWidgetState extends State<ChatThreadUpdateWidget> {
                                                                               0.0,
                                                                             )),
                                                                     child:
-                                                                        Container(
+                                                                        SizedBox(
                                                                       width:
                                                                           135.0,
                                                                       child:
@@ -905,7 +905,7 @@ class _ChatThreadUpdateWidgetState extends State<ChatThreadUpdateWidget> {
                                                                               0.0,
                                                                             )),
                                                                     child:
-                                                                        Container(
+                                                                        SizedBox(
                                                                       width:
                                                                           135.0,
                                                                       child:
@@ -1045,7 +1045,7 @@ class _ChatThreadUpdateWidgetState extends State<ChatThreadUpdateWidget> {
                                                                             0.01,
                                                                         0.0,
                                                                       )),
-                                                              child: Container(
+                                                              child: SizedBox(
                                                                 width: 300.0,
                                                                 child:
                                                                     TextFormField(
@@ -1173,79 +1173,21 @@ class _ChatThreadUpdateWidgetState extends State<ChatThreadUpdateWidget> {
                                                           ),
                                                         ],
                                                       ),
-                                                      if ((currentUserDocument
-                                                                  ?.type !=
-                                                              UserType
-                                                                  .Artist) &&
-                                                          (widget!
-                                                                  .chatMessagesRef
-                                                                  ?.proposal
-                                                                  ?.artistAgree ==
-                                                              true))
-                                                        AuthUserStreamWidget(
-                                                          builder: (context) =>
-                                                              FFButtonWidget(
-                                                            onPressed: () {
-                                                              print(
-                                                                  'Button pressed ...');
-                                                            },
-                                                            text:
-                                                                'Pagar ${widget!.chatMessagesRef?.proposal?.suggestedPrice?.toString()} €',
-                                                            options:
-                                                                FFButtonOptions(
-                                                              height: 40.0,
-                                                              padding:
-                                                                  EdgeInsetsDirectional
-                                                                      .fromSTEB(
-                                                                          16.0,
-                                                                          0.0,
-                                                                          16.0,
-                                                                          0.0),
-                                                              iconPadding:
-                                                                  EdgeInsetsDirectional
-                                                                      .fromSTEB(
-                                                                          0.0,
-                                                                          0.0,
-                                                                          0.0,
-                                                                          0.0),
-                                                              color: Color(
-                                                                  0xFFFCBC65),
-                                                              textStyle:
-                                                                  FlutterFlowTheme.of(
-                                                                          context)
-                                                                      .titleSmall
-                                                                      .override(
-                                                                        fontFamily:
-                                                                            'Poppins',
-                                                                        color: Colors
-                                                                            .white,
-                                                                        letterSpacing:
-                                                                            0.0,
-                                                                        fontWeight:
-                                                                            FontWeight.normal,
-                                                                      ),
-                                                              elevation: 0.0,
-                                                              borderRadius:
-                                                                  BorderRadius
-                                                                      .circular(
-                                                                          8.0),
-                                                            ),
-                                                          ),
-                                                        ),
+                                                      ProposalActions(message: widget.chatMessagesRef!),
                                                     ],
                                                   ),
                                                 ),
                                               ],
                                             );
-                                          } else if ((widget!.chatMessagesRef
+                                          } else if ((widget.chatMessagesRef
                                                           ?.image !=
                                                       null &&
-                                                  widget!.chatMessagesRef
+                                                  widget.chatMessagesRef
                                                           ?.image !=
                                                       '') ||
-                                              (widget!.chatMessagesRef?.video !=
+                                              (widget.chatMessagesRef?.video !=
                                                       null &&
-                                                  widget!.chatMessagesRef
+                                                  widget.chatMessagesRef
                                                           ?.video !=
                                                       '')) {
                                             return Column(
@@ -1255,7 +1197,7 @@ class _ChatThreadUpdateWidgetState extends State<ChatThreadUpdateWidget> {
                                               children: [
                                                 SelectionArea(
                                                     child: AutoSizeText(
-                                                  widget!.chatMessagesRef!.text,
+                                                  widget.chatMessagesRef!.text,
                                                   textAlign: TextAlign.start,
                                                   style: FlutterFlowTheme.of(
                                                           context)
@@ -1289,14 +1231,14 @@ class _ChatThreadUpdateWidgetState extends State<ChatThreadUpdateWidget> {
                                                         queryParameters: {
                                                           'chatMessage':
                                                               serializeParam(
-                                                            widget!
+                                                            widget
                                                                 .chatMessagesRef,
                                                             ParamType.Document,
                                                           ),
                                                         }.withoutNulls,
                                                         extra: <String,
                                                             dynamic>{
-                                                          'chatMessage': widget!
+                                                          'chatMessage': widget
                                                               .chatMessagesRef,
                                                         },
                                                       );
@@ -1304,23 +1246,23 @@ class _ChatThreadUpdateWidgetState extends State<ChatThreadUpdateWidget> {
                                                     child:
                                                         FlutterFlowMediaDisplay(
                                                       path: () {
-                                                        if (widget!.chatMessagesRef
+                                                        if (widget.chatMessagesRef
                                                                     ?.image !=
                                                                 null &&
-                                                            widget!.chatMessagesRef
+                                                            widget.chatMessagesRef
                                                                     ?.image !=
                                                                 '') {
-                                                          return widget!
+                                                          return widget
                                                               .chatMessagesRef!
                                                               .image;
-                                                        } else if (widget!
+                                                        } else if (widget
                                                                     .chatMessagesRef
                                                                     ?.video !=
                                                                 null &&
-                                                            widget!.chatMessagesRef
+                                                            widget.chatMessagesRef
                                                                     ?.video !=
                                                                 '') {
-                                                          return widget!
+                                                          return widget
                                                               .chatMessagesRef!
                                                               .video;
                                                         } else {
@@ -1366,7 +1308,7 @@ class _ChatThreadUpdateWidgetState extends State<ChatThreadUpdateWidget> {
                                           } else {
                                             return SelectionArea(
                                                 child: AutoSizeText(
-                                              widget!.chatMessagesRef!.text,
+                                              widget.chatMessagesRef!.text,
                                               textAlign: TextAlign.start,
                                               style:
                                                   FlutterFlowTheme.of(context)
@@ -1397,8 +1339,8 @@ class _ChatThreadUpdateWidgetState extends State<ChatThreadUpdateWidget> {
               ),
             ),
           ),
-        if ((widget!.chatMessagesRef?.user == currentUserReference) &&
-            (widget!.chatMessagesRef?.isNotification == false))
+        if ((widget.chatMessagesRef?.user == currentUserReference) &&
+            (widget.chatMessagesRef?.isNotification == false))
           Padding(
             padding: EdgeInsetsDirectional.fromSTEB(0.0, 0.0, 0.0, 1.0),
             child: Container(
@@ -1422,7 +1364,7 @@ class _ChatThreadUpdateWidgetState extends State<ChatThreadUpdateWidget> {
                       child: Text(
                         valueOrDefault<String>(
                           dateTimeFormat(
-                              "relative", widget!.chatMessagesRef?.timestamp),
+                              "relative", widget.chatMessagesRef?.timestamp),
                           '--',
                         ),
                         style: FlutterFlowTheme.of(context).labelSmall.override(
@@ -1459,11 +1401,11 @@ class _ChatThreadUpdateWidgetState extends State<ChatThreadUpdateWidget> {
                           children: [
                             Builder(
                               builder: (context) {
-                                if (widget!.chatMessagesRef?.proposal
-                                            ?.suggestedTitle !=
+                                if (widget.chatMessagesRef?.proposal
+                                            .suggestedTitle !=
                                         null &&
-                                    widget!.chatMessagesRef?.proposal
-                                            ?.suggestedTitle !=
+                                    widget.chatMessagesRef?.proposal
+                                            .suggestedTitle !=
                                         '') {
                                   return Column(
                                     mainAxisSize: MainAxisSize.max,
@@ -1471,7 +1413,7 @@ class _ChatThreadUpdateWidgetState extends State<ChatThreadUpdateWidget> {
                                     children: [
                                       SelectionArea(
                                           child: Text(
-                                        widget!.chatMessagesRef!.text,
+                                        widget.chatMessagesRef!.text,
                                         style: FlutterFlowTheme.of(context)
                                             .titleSmall
                                             .override(
@@ -1509,10 +1451,10 @@ class _ChatThreadUpdateWidgetState extends State<ChatThreadUpdateWidget> {
                                                   valueOrDefault<String>(
                                                     _model.ad?.reference != null
                                                         ? _model.ad?.title
-                                                        : widget!
+                                                        : widget
                                                             .chatMessagesRef
                                                             ?.proposal
-                                                            ?.suggestedTitle,
+                                                            .suggestedTitle,
                                                     'Erro',
                                                   ),
                                                   style: FlutterFlowTheme.of(
@@ -1569,7 +1511,7 @@ class _ChatThreadUpdateWidgetState extends State<ChatThreadUpdateWidget> {
                                                                           0.01,
                                                                       0.0,
                                                                     )),
-                                                        child: Container(
+                                                        child: SizedBox(
                                                           width:
                                                               MediaQuery.sizeOf(
                                                                           context)
@@ -1758,11 +1700,11 @@ class _ChatThreadUpdateWidgetState extends State<ChatThreadUpdateWidget> {
                                                         ),
                                                         child: Builder(
                                                             builder: (context) {
-                                                          final _googleMapMarker =
+                                                          final googleMapMarker =
                                                               _model
                                                                   .ad
                                                                   ?.location
-                                                                  ?.latlng;
+                                                                  .latlng;
                                                           return FlutterFlowGoogleMap(
                                                             controller: _model
                                                                 .googleMapsController2,
@@ -1777,12 +1719,12 @@ class _ChatThreadUpdateWidgetState extends State<ChatThreadUpdateWidget> {
                                                                     .location
                                                                     .latlng!,
                                                             markers: [
-                                                              if (_googleMapMarker !=
+                                                              if (googleMapMarker !=
                                                                   null)
                                                                 FlutterFlowMarker(
-                                                                  _googleMapMarker
+                                                                  googleMapMarker
                                                                       .serialize(),
-                                                                  _googleMapMarker,
+                                                                  googleMapMarker,
                                                                 ),
                                                             ],
                                                             markerColor:
@@ -1866,7 +1808,7 @@ class _ChatThreadUpdateWidgetState extends State<ChatThreadUpdateWidget> {
                                                                         0.01,
                                                                     0.0,
                                                                   )),
-                                                          child: Container(
+                                                          child: SizedBox(
                                                             width: 135.0,
                                                             child:
                                                                 TextFormField(
@@ -2027,7 +1969,7 @@ class _ChatThreadUpdateWidgetState extends State<ChatThreadUpdateWidget> {
                                                                         0.01,
                                                                     0.0,
                                                                   )),
-                                                          child: Container(
+                                                          child: SizedBox(
                                                             width: 135.0,
                                                             child:
                                                                 TextFormField(
@@ -2185,7 +2127,7 @@ class _ChatThreadUpdateWidgetState extends State<ChatThreadUpdateWidget> {
                                                                       0.01,
                                                                   0.0,
                                                                 )),
-                                                    child: Container(
+                                                    child: SizedBox(
                                                       width: 300.0,
                                                       child: TextFormField(
                                                         controller: _model
@@ -2312,68 +2254,24 @@ class _ChatThreadUpdateWidgetState extends State<ChatThreadUpdateWidget> {
                                                 ),
                                               ],
                                             ),
-                                            if ((currentUserDocument?.type !=
-                                                    UserType.Artist) &&
-                                                (widget!
-                                                        .chatMessagesRef
-                                                        ?.proposal
-                                                        ?.artistAgree ==
-                                                    true))
-                                              AuthUserStreamWidget(
-                                                builder: (context) =>
-                                                    FFButtonWidget(
-                                                  onPressed: () {
-                                                    print('Button pressed ...');
-                                                  },
-                                                  text:
-                                                      'Pagar ${widget!.chatMessagesRef?.proposal?.suggestedPrice?.toString()} €',
-                                                  options: FFButtonOptions(
-                                                    height: 40.0,
-                                                    padding:
-                                                        EdgeInsetsDirectional
-                                                            .fromSTEB(16.0, 0.0,
-                                                                16.0, 0.0),
-                                                    iconPadding:
-                                                        EdgeInsetsDirectional
-                                                            .fromSTEB(0.0, 0.0,
-                                                                0.0, 0.0),
-                                                    color: FlutterFlowTheme.of(
-                                                            context)
-                                                        .primary,
-                                                    textStyle: FlutterFlowTheme
-                                                            .of(context)
-                                                        .titleSmall
-                                                        .override(
-                                                          fontFamily: 'Poppins',
-                                                          color: Colors.white,
-                                                          letterSpacing: 0.0,
-                                                          fontWeight:
-                                                              FontWeight.normal,
-                                                        ),
-                                                    elevation: 0.0,
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                            8.0),
-                                                  ),
-                                                ),
-                                              ),
+                                            ProposalActions(message: widget.chatMessagesRef!),
                                           ],
                                         ),
                                       ),
                                     ],
                                   );
-                                } else if ((widget!.chatMessagesRef?.image !=
+                                } else if ((widget.chatMessagesRef?.image !=
                                             null &&
-                                        widget!.chatMessagesRef?.image != '') ||
-                                    (widget!.chatMessagesRef?.video != null &&
-                                        widget!.chatMessagesRef?.video != '')) {
+                                        widget.chatMessagesRef?.image != '') ||
+                                    (widget.chatMessagesRef?.video != null &&
+                                        widget.chatMessagesRef?.video != '')) {
                                   return Column(
                                     mainAxisSize: MainAxisSize.max,
                                     crossAxisAlignment: CrossAxisAlignment.end,
                                     children: [
                                       SelectionArea(
                                           child: Text(
-                                        widget!.chatMessagesRef!.text,
+                                        widget.chatMessagesRef!.text,
                                         style: FlutterFlowTheme.of(context)
                                             .titleSmall
                                             .override(
@@ -2394,33 +2292,33 @@ class _ChatThreadUpdateWidgetState extends State<ChatThreadUpdateWidget> {
                                               ImageDetailsWidget.routeName,
                                               queryParameters: {
                                                 'chatMessage': serializeParam(
-                                                  widget!.chatMessagesRef,
+                                                  widget.chatMessagesRef,
                                                   ParamType.Document,
                                                 ),
                                               }.withoutNulls,
                                               extra: <String, dynamic>{
                                                 'chatMessage':
-                                                    widget!.chatMessagesRef,
+                                                    widget.chatMessagesRef,
                                               },
                                             );
                                           },
                                           child: FlutterFlowMediaDisplay(
                                             path: () {
-                                              if (widget!.chatMessagesRef
+                                              if (widget.chatMessagesRef
                                                           ?.image !=
                                                       null &&
-                                                  widget!.chatMessagesRef
+                                                  widget.chatMessagesRef
                                                           ?.image !=
                                                       '') {
-                                                return widget!
+                                                return widget
                                                     .chatMessagesRef!.image;
-                                              } else if (widget!.chatMessagesRef
+                                              } else if (widget.chatMessagesRef
                                                           ?.video !=
                                                       null &&
-                                                  widget!.chatMessagesRef
+                                                  widget.chatMessagesRef
                                                           ?.video !=
                                                       '') {
-                                                return widget!
+                                                return widget
                                                     .chatMessagesRef!.video;
                                               } else {
                                                 return '';
@@ -2457,7 +2355,7 @@ class _ChatThreadUpdateWidgetState extends State<ChatThreadUpdateWidget> {
                                 } else {
                                   return SelectionArea(
                                       child: Text(
-                                    widget!.chatMessagesRef!.text,
+                                    widget.chatMessagesRef!.text,
                                     style: FlutterFlowTheme.of(context)
                                         .titleSmall
                                         .override(
@@ -2477,7 +2375,7 @@ class _ChatThreadUpdateWidgetState extends State<ChatThreadUpdateWidget> {
               ),
             ),
           ),
-        if (widget!.chatMessagesRef?.isNotification == true)
+        if (widget.chatMessagesRef?.isNotification == true)
           Align(
             alignment: AlignmentDirectional(0.0, -1.0),
             child: Container(
@@ -2487,8 +2385,8 @@ class _ChatThreadUpdateWidgetState extends State<ChatThreadUpdateWidget> {
                 padding: EdgeInsetsDirectional.fromSTEB(0.0, 12.0, 0.0, 0.0),
                 child: Text(
                   valueOrDefault<String>(
-                    widget!.chatMessagesRef?.text,
-                    'Error',
+                    widget.chatMessagesRef?.text,
+                    'Erro',
                   ),
                   textAlign: TextAlign.center,
                   style: FlutterFlowTheme.of(context).bodyMedium.override(

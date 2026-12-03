@@ -1,10 +1,6 @@
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
-import '/flutter_flow/flutter_flow_widgets.dart';
-import 'dart:ui';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
 import 'empty_state_no_favourites_model.dart';
 export 'empty_state_no_favourites_model.dart';
 
@@ -12,7 +8,7 @@ class EmptyStateNoFavouritesWidget extends StatefulWidget {
   const EmptyStateNoFavouritesWidget({
     super.key,
     bool? isArtist,
-  }) : this.isArtist = isArtist ?? false;
+  }) : isArtist = isArtist ?? false;
 
   final bool isArtist;
 
@@ -119,7 +115,7 @@ class _EmptyStateNoFavouritesWidgetState
                         0.0),
                     child: Text(
                       valueOrDefault<String>(
-                        widget!.isArtist == true
+                        widget.isArtist == true
                             ? 'Adiciona músicos aos teus favoritos'
                             : 'Adiciona promotores aos teus favoritos',
                         'Adiciona músicos aos teus favoritos',

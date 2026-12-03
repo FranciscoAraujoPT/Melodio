@@ -2,11 +2,7 @@ import '/backend/backend.dart';
 import '/components/post/user_media_post_view/user_media_post_view_widget.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
-import '/flutter_flow/flutter_flow_widgets.dart';
-import 'dart:ui';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
 import 'user_post_view_model.dart';
 export 'user_post_view_model.dart';
 
@@ -70,20 +66,30 @@ class _UserPostViewWidgetState extends State<UserPostViewWidget> {
           mainAxisSize: MainAxisSize.max,
           mainAxisAlignment: MainAxisAlignment.spaceAround,
           children: [
-            Text(
-              'Localização: ',
-              style: FlutterFlowTheme.of(context).bodyMedium.override(
-                    fontFamily: 'Poppins',
-                    fontSize: 16.0,
-                    letterSpacing: 0.0,
-                  ),
-            ),
+            // Posts have no location of their own: show the author's city
+            // (the label used to be printed with nothing after it).
+            if (widget.postDocument?.user != null)
+              FutureBuilder<UserRecord>(
+                future: UserRecord.getDocumentOnce(widget.postDocument!.user!),
+                builder: (context, snapshot) {
+                  final city = snapshot.data?.location.city ?? '';
+                  if (city.isEmpty) return const SizedBox(height: 8.0);
+                  return Text(
+                    'Localização: $city',
+                    style: FlutterFlowTheme.of(context).bodyMedium.override(
+                          fontFamily: 'Poppins',
+                          fontSize: 16.0,
+                          letterSpacing: 0.0,
+                        ),
+                  );
+                },
+              ),
             Expanded(
               child: wrapWithModel(
                 model: _model.userMediaPostViewModel,
                 updateCallback: () => safeSetState(() {}),
                 child: UserMediaPostViewWidget(
-                  postDocument: widget!.postDocument!,
+                  postDocument: widget.postDocument!,
                 ),
               ),
             ),
@@ -103,8 +109,8 @@ class _UserPostViewWidgetState extends State<UserPostViewWidget> {
                     0.0),
                 child: Text(
                   'Evento: ${valueOrDefault<String>(
-                    widget!.postDocument?.title,
-                    'Error',
+                    widget.postDocument?.title,
+                    'Erro',
                   )}',
                   style: FlutterFlowTheme.of(context).bodyMedium.override(
                         fontFamily: 'Poppins',
@@ -130,8 +136,8 @@ class _UserPostViewWidgetState extends State<UserPostViewWidget> {
                     0.0),
                 child: Text(
                   'Música: ${valueOrDefault<String>(
-                    widget!.postDocument?.songName,
-                    'Error',
+                    widget.postDocument?.songName,
+                    'Erro',
                   )}',
                   style: FlutterFlowTheme.of(context).bodyMedium.override(
                         fontFamily: 'Poppins',

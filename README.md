@@ -1,6 +1,6 @@
 # Melodio
 
-A new Flutter project.
+Flutter app for musicians and the people who hire them.
 
 ## Getting Started
 
@@ -36,3 +36,18 @@ flutter run --dart-define=API_URL=http://192.168.1.10:8080
 
 For Flutter web, add its origin (e.g. `http://localhost:3000`) to `CORS_ORIGINS`
 in `server/.env`.
+
+### Build settings
+
+Pass these with `--dart-define=NAME=value` (all optional):
+
+| Name | Meaning |
+| --- | --- |
+| `API_URL` | address of the API server |
+| `STRIPE_LIVE` | `true` for real payments (the server needs `STRIPE_MODE=live`) |
+| `SUPPORT_EMAIL` | where "Contactar" and "Reportar utilizador" send email |
+| `APP_URL` | public web address, used in shared profile links |
+| `GOOGLE_MAPS_KEY_IOS`, `GOOGLE_MAPS_KEY_ANDROID`, `GOOGLE_MAPS_KEY_WEB` | Google Maps/Places keys |
+
+The terms and privacy texts in `lib/legal_texts.dart` are a draft and should be
+reviewed by a lawyer before publishing the app.

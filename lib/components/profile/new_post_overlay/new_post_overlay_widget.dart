@@ -1,14 +1,11 @@
 import '/auth/api_auth/auth_util.dart';
 import '/backend/schema/enums/enums.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
+import '/components/profile/ratings_sheet.dart';
+import '/components/profile/profile_actions.dart';
 import '/flutter_flow/flutter_flow_util.dart';
-import '/flutter_flow/flutter_flow_widgets.dart';
-import 'dart:ui';
 import '/index.dart';
-import '/backend/api/firestore.dart';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
 import 'new_post_overlay_model.dart';
 export 'new_post_overlay_model.dart';
 
@@ -55,9 +52,9 @@ class _NewPostOverlayWidgetState extends State<NewPostOverlayWidget> {
       child: Container(
         width: MediaQuery.sizeOf(context).width * 1.0,
         height: valueOrDefault<double>(
-          ((widget!.userType == UserType.Artist) ||
-                      (widget!.userType == UserType.Both)) &&
-                  (widget!.userRef == currentUserReference)
+          ((widget.userType == UserType.Artist) ||
+                      (widget.userType == UserType.Both)) &&
+                  (widget.userRef == currentUserReference)
               ? (MediaQuery.sizeOf(context).height * 0.35)
               : (MediaQuery.sizeOf(context).height * 0.25),
           300.0,
@@ -73,10 +70,14 @@ class _NewPostOverlayWidgetState extends State<NewPostOverlayWidget> {
           mainAxisSize: MainAxisSize.max,
           mainAxisAlignment: MainAxisAlignment.start,
           children: [
-            Icon(
-              Icons.keyboard_arrow_down_rounded,
-              color: FlutterFlowTheme.of(context).primary,
-              size: 48.0,
+            IconButton(
+              tooltip: 'Fechar',
+              onPressed: () => Navigator.pop(context),
+              icon: Icon(
+                Icons.keyboard_arrow_down_rounded,
+                color: FlutterFlowTheme.of(context).primary,
+                size: 48.0,
+              ),
             ),
             Expanded(
               child: Padding(
@@ -92,9 +93,9 @@ class _NewPostOverlayWidgetState extends State<NewPostOverlayWidget> {
                   mainAxisSize: MainAxisSize.max,
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: [
-                    if (((widget!.userType == UserType.Artist) ||
-                            (widget!.userType == UserType.Both)) &&
-                        (widget!.userRef == currentUserReference))
+                    if (((widget.userType == UserType.Artist) ||
+                            (widget.userType == UserType.Both)) &&
+                        (widget.userRef == currentUserReference))
                       Padding(
                         padding: EdgeInsetsDirectional.fromSTEB(
                             valueOrDefault<double>(
@@ -158,9 +159,9 @@ class _NewPostOverlayWidgetState extends State<NewPostOverlayWidget> {
                           ),
                         ),
                       ),
-                    if (((widget!.userType == UserType.Buyer) ||
-                            (widget!.userType == UserType.Both)) &&
-                        (widget!.userRef == currentUserReference))
+                    if (((widget.userType == UserType.Buyer) ||
+                            (widget.userType == UserType.Both)) &&
+                        (widget.userRef == currentUserReference))
                       Padding(
                         padding: EdgeInsetsDirectional.fromSTEB(
                             valueOrDefault<double>(
@@ -224,9 +225,9 @@ class _NewPostOverlayWidgetState extends State<NewPostOverlayWidget> {
                           ),
                         ),
                       ),
-                    if (((widget!.userType == UserType.Artist) ||
-                            (widget!.userType == UserType.Both)) &&
-                        (widget!.userRef == currentUserReference))
+                    if (((widget.userType == UserType.Artist) ||
+                            (widget.userType == UserType.Both)) &&
+                        (widget.userRef == currentUserReference))
                       Padding(
                         padding: EdgeInsetsDirectional.fromSTEB(
                             valueOrDefault<double>(
@@ -259,7 +260,7 @@ class _NewPostOverlayWidgetState extends State<NewPostOverlayWidget> {
                                   0.0,
                                   0.0),
                               child: Text(
-                                'Ver os meus eventos',
+                                'Criar anúncio',
                                 style: FlutterFlowTheme.of(context)
                                     .bodyMedium
                                     .override(
@@ -283,55 +284,19 @@ class _NewPostOverlayWidgetState extends State<NewPostOverlayWidget> {
                           0.0,
                           0.0,
                           0.0),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.max,
-                        mainAxisAlignment: MainAxisAlignment.start,
-                        children: [
-                          Icon(
-                            Icons.star_border_rounded,
-                            color: FlutterFlowTheme.of(context).primary,
-                            size: 28.0,
-                          ),
-                          Padding(
-                            padding: EdgeInsetsDirectional.fromSTEB(
-                                valueOrDefault<double>(
-                                  MediaQuery.sizeOf(context).width * 0.1,
-                                  0.0,
-                                ),
-                                0.0,
-                                0.0,
-                                0.0),
-                            child: Text(
-                              'Ver avaliações',
-                              style: FlutterFlowTheme.of(context)
-                                  .bodyMedium
-                                  .override(
-                                    fontFamily: 'Poppins',
-                                    color: FlutterFlowTheme.of(context).primary,
-                                    fontSize: 16.0,
-                                    letterSpacing: 0.0,
-                                  ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    if (widget!.userRef != currentUserReference)
-                      Padding(
-                        padding: EdgeInsetsDirectional.fromSTEB(
-                            valueOrDefault<double>(
-                              MediaQuery.sizeOf(context).width * 0.1,
-                              0.0,
-                            ),
-                            0.0,
-                            0.0,
-                            0.0),
+                      child: InkWell(
+                        onTap: () async {
+                          Navigator.pop(context);
+                          if (widget.userRef != null) {
+                            await showRatingsSheet(context, widget.userRef!);
+                          }
+                        },
                         child: Row(
                           mainAxisSize: MainAxisSize.max,
                           mainAxisAlignment: MainAxisAlignment.start,
                           children: [
                             Icon(
-                              Icons.share_outlined,
+                              Icons.star_border_rounded,
                               color: FlutterFlowTheme.of(context).primary,
                               size: 28.0,
                             ),
@@ -345,7 +310,7 @@ class _NewPostOverlayWidgetState extends State<NewPostOverlayWidget> {
                                   0.0,
                                   0.0),
                               child: Text(
-                                'Partilhar perfil',
+                                'Ver avaliações',
                                 style: FlutterFlowTheme.of(context)
                                     .bodyMedium
                                     .override(
@@ -360,7 +325,8 @@ class _NewPostOverlayWidgetState extends State<NewPostOverlayWidget> {
                           ],
                         ),
                       ),
-                    if (widget!.userRef != currentUserReference)
+                    ),
+                    if (widget.userRef != currentUserReference)
                       Padding(
                         padding: EdgeInsetsDirectional.fromSTEB(
                             valueOrDefault<double>(
@@ -370,38 +336,98 @@ class _NewPostOverlayWidgetState extends State<NewPostOverlayWidget> {
                             0.0,
                             0.0,
                             0.0),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.max,
-                          mainAxisAlignment: MainAxisAlignment.start,
-                          children: [
-                            Icon(
-                              Icons.report_problem_outlined,
-                              color: FlutterFlowTheme.of(context).primary,
-                              size: 28.0,
-                            ),
-                            Padding(
-                              padding: EdgeInsetsDirectional.fromSTEB(
-                                  valueOrDefault<double>(
-                                    MediaQuery.sizeOf(context).width * 0.1,
-                                    0.0,
-                                  ),
-                                  0.0,
-                                  0.0,
-                                  0.0),
-                              child: Text(
-                                'Reportar utilizador',
-                                style: FlutterFlowTheme.of(context)
-                                    .bodyMedium
-                                    .override(
-                                      fontFamily: 'Poppins',
-                                      color:
-                                          FlutterFlowTheme.of(context).primary,
-                                      fontSize: 16.0,
-                                      letterSpacing: 0.0,
-                                    ),
+                        child: InkWell(
+                          onTap: () async {
+                            Navigator.pop(context);
+                            if (widget.userRef != null) {
+                              await shareProfile(context, widget.userRef!);
+                            }
+                          },
+                          child: Row(
+                            mainAxisSize: MainAxisSize.max,
+                            mainAxisAlignment: MainAxisAlignment.start,
+                            children: [
+                              Icon(
+                                Icons.share_outlined,
+                                color: FlutterFlowTheme.of(context).primary,
+                                size: 28.0,
                               ),
+                              Padding(
+                                padding: EdgeInsetsDirectional.fromSTEB(
+                                    valueOrDefault<double>(
+                                      MediaQuery.sizeOf(context).width * 0.1,
+                                      0.0,
+                                    ),
+                                    0.0,
+                                    0.0,
+                                    0.0),
+                                child: Text(
+                                  'Partilhar perfil',
+                                  style: FlutterFlowTheme.of(context)
+                                      .bodyMedium
+                                      .override(
+                                        fontFamily: 'Poppins',
+                                        color: FlutterFlowTheme.of(context)
+                                            .primary,
+                                        fontSize: 16.0,
+                                        letterSpacing: 0.0,
+                                      ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    if (widget.userRef != currentUserReference)
+                      Padding(
+                        padding: EdgeInsetsDirectional.fromSTEB(
+                            valueOrDefault<double>(
+                              MediaQuery.sizeOf(context).width * 0.1,
+                              0.0,
                             ),
-                          ],
+                            0.0,
+                            0.0,
+                            0.0),
+                        child: InkWell(
+                          onTap: () async {
+                            Navigator.pop(context);
+                            if (widget.userRef != null) {
+                              await reportUser(context, widget.userRef!);
+                            }
+                          },
+                          child: Row(
+                            mainAxisSize: MainAxisSize.max,
+                            mainAxisAlignment: MainAxisAlignment.start,
+                            children: [
+                              Icon(
+                                Icons.report_problem_outlined,
+                                color: FlutterFlowTheme.of(context).primary,
+                                size: 28.0,
+                              ),
+                              Padding(
+                                padding: EdgeInsetsDirectional.fromSTEB(
+                                    valueOrDefault<double>(
+                                      MediaQuery.sizeOf(context).width * 0.1,
+                                      0.0,
+                                    ),
+                                    0.0,
+                                    0.0,
+                                    0.0),
+                                child: Text(
+                                  'Reportar utilizador',
+                                  style: FlutterFlowTheme.of(context)
+                                      .bodyMedium
+                                      .override(
+                                        fontFamily: 'Poppins',
+                                        color: FlutterFlowTheme.of(context)
+                                            .primary,
+                                        fontSize: 16.0,
+                                        letterSpacing: 0.0,
+                                      ),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                   ],

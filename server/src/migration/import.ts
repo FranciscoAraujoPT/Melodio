@@ -28,6 +28,8 @@ export interface ImportOptions {
   /** Base URL written into documents for files (e.g. http://192.168.1.10:8080). */
   publicUrl: string;
   filesDir: string;
+  /** Signs the rewritten file links (use the server's JWT_SECRET). */
+  fileSecret: string;
   /** Firebase password hash parameters; without them users must reset their password. */
   hashConfig?: FirebaseHashConfig;
   dryRun?: boolean;
@@ -58,7 +60,7 @@ export async function importFirebase(
 ): Promise<ImportReport> {
   const log = opts.log ?? (() => {});
   const warnings = new Warnings();
-  const urls = new UrlRewriter(source.bucket, opts.publicUrl.replace(/\/+$/, ''));
+  const urls = new UrlRewriter(source.bucket, opts.publicUrl.replace(/\/+$/, ''), opts.fileSecret);
   const report: ImportReport = {
     dryRun: !!opts.dryRun,
     documents: {},

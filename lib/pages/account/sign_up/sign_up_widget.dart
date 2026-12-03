@@ -1,4 +1,5 @@
 import '/auth/api_auth/auth_util.dart';
+import '/app_config.dart';
 import '/backend/backend.dart';
 import '/backend/storage/storage.dart';
 import '/backend/schema/enums/enums.dart';
@@ -7,20 +8,14 @@ import '/flutter_flow/flutter_flow_place_picker.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
-import '/flutter_flow/place.dart';
 import '/flutter_flow/upload_data.dart';
-import 'dart:io';
-import 'dart:ui';
 import '/custom_code/widgets/index.dart' as custom_widgets;
 import '/index.dart';
-import '/backend/api/firestore.dart';
 import 'package:easy_debounce/easy_debounce.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
 import 'sign_up_model.dart';
 export 'sign_up_model.dart';
 
@@ -89,7 +84,7 @@ class _SignUpWidgetState extends State<SignUpWidget> {
                 0.0),
             child: Stack(
               children: [
-                Container(
+                SizedBox(
                   width: MediaQuery.sizeOf(context).width * 1.0,
                   height: MediaQuery.sizeOf(context).height * 1.0,
                   child: Padding(
@@ -198,7 +193,7 @@ class _SignUpWidgetState extends State<SignUpWidget> {
                                           try {
                                             showUploadMessage(
                                               context,
-                                              'Uploading file...',
+                                              'A carregar ficheiro...',
                                               showLoading: true,
                                             );
                                             selectedUploadedFiles =
@@ -230,16 +225,16 @@ class _SignUpWidgetState extends State<SignUpWidget> {
                                                   selectedUploadedFiles.first;
                                             });
                                             showUploadMessage(
-                                                context, 'Success!');
+                                                context, 'Concluído!');
                                           } else {
                                             safeSetState(() {});
                                             showUploadMessage(context,
-                                                'Failed to upload data');
+                                                'Não foi possível carregar o ficheiro.');
                                             return;
                                           }
                                         }
                                       },
-                                      child: Container(
+                                      child: SizedBox(
                                         width:
                                             MediaQuery.sizeOf(context).width *
                                                 0.25,
@@ -265,14 +260,12 @@ class _SignUpWidgetState extends State<SignUpWidget> {
                                                 ),
                                               ),
                                             ),
-                                            if ((_model.uploadedLocalFile_userPhoto !=
-                                                        null &&
-                                                    (_model.uploadedLocalFile_userPhoto
+                                            if (((_model.uploadedLocalFile_userPhoto
                                                             .bytes?.isNotEmpty ??
                                                         false)) &&
                                                 (_model.isDataUploading_userPhoto ==
                                                     false))
-                                              Container(
+                                              SizedBox(
                                                 width:
                                                     MediaQuery.sizeOf(context)
                                                             .width *
@@ -362,7 +355,7 @@ class _SignUpWidgetState extends State<SignUpWidget> {
                                                   0.025,
                                               0.0,
                                             )),
-                                        child: Container(
+                                        child: SizedBox(
                                           width:
                                               MediaQuery.sizeOf(context).width *
                                                   0.8,
@@ -520,7 +513,7 @@ class _SignUpWidgetState extends State<SignUpWidget> {
                                                   0.025,
                                               0.0,
                                             )),
-                                        child: Container(
+                                        child: SizedBox(
                                           width:
                                               MediaQuery.sizeOf(context).width *
                                                   0.8,
@@ -664,7 +657,7 @@ class _SignUpWidgetState extends State<SignUpWidget> {
                                                   0.025,
                                               0.0,
                                             )),
-                                        child: Container(
+                                        child: SizedBox(
                                           width:
                                               MediaQuery.sizeOf(context).width *
                                                   0.8,
@@ -810,7 +803,7 @@ class _SignUpWidgetState extends State<SignUpWidget> {
                                                   0.025,
                                               0.0,
                                             )),
-                                        child: Container(
+                                        child: SizedBox(
                                           width:
                                               MediaQuery.sizeOf(context).width *
                                                   0.8,
@@ -1363,11 +1356,11 @@ class _SignUpWidgetState extends State<SignUpWidget> {
                                             )),
                                         child: FlutterFlowPlacePicker(
                                           iOSGoogleMapsApiKey:
-                                              'AIzaSyDtfrG3DVezLbJt2vELUEQmEjJBRAst0TI',
+                                              googleMapsKeyIos,
                                           androidGoogleMapsApiKey:
-                                              'AIzaSyBqnCBTuBKseg7LDd04JPxXABKUUM6zkI0',
+                                              googleMapsKeyAndroid,
                                           webGoogleMapsApiKey:
-                                              'AIzaSyAMpVykc7HEWGk_MsNtJ3PNmhDkmcCT-tI',
+                                              googleMapsKeyWeb,
                                           onSelect: (place) async {
                                             safeSetState(() => _model
                                                 .placePickerValue = place);
@@ -1478,7 +1471,7 @@ class _SignUpWidgetState extends State<SignUpWidget> {
                                                                     .of(context)
                                                                 .error
                                                             : Color(
-                                                                0xFFE0E3E7))!,
+                                                                0xFFE0E3E7)),
                                                       )
                                                     : null,
                                                 activeColor:
@@ -1518,6 +1511,15 @@ class _SignUpWidgetState extends State<SignUpWidget> {
                                                   ),
                                                   TextSpan(
                                                     text: 'Termos e Condições.',
+                                                    // Lets people read what they accept.
+                                                    mouseCursor:
+                                                        SystemMouseCursors.click,
+                                                    recognizer:
+                                                        TapGestureRecognizer()
+                                                          ..onTap = () => context
+                                                              .pushNamed(
+                                                                  TermsAndConditionsWidget
+                                                                      .routeName),
                                                     style: FlutterFlowTheme.of(
                                                             context)
                                                         .bodyMedium
@@ -1599,9 +1601,6 @@ class _SignUpWidgetState extends State<SignUpWidget> {
                                                       _model.password != '') &&
                                                   (_model.confirmPassTextController
                                                               .text !=
-                                                          null &&
-                                                      _model.confirmPassTextController
-                                                              .text !=
                                                           '') &&
                                                   (_model.userType != null)) {
                                                 GoRouter.of(context)
@@ -1616,7 +1615,7 @@ class _SignUpWidgetState extends State<SignUpWidget> {
                                                       .showSnackBar(
                                                     SnackBar(
                                                       content: Text(
-                                                        'Passwords don\'t match!',
+                                                        'As passwords não são iguais.',
                                                       ),
                                                     ),
                                                   );
@@ -1646,10 +1645,41 @@ class _SignUpWidgetState extends State<SignUpWidget> {
                                                       type: _model.userType,
                                                       visibility: true,
                                                     ));
+                                                      // Save the chosen location (it was asked
+                                                      // but never stored) and create the
+                                                      // musician / promoter profile documents.
+                                                      final place = _model.placePickerValue;
+                                                      if (place.name.isNotEmpty ||
+                                                          place.city.isNotEmpty) {
+                                                        await currentUserReference!
+                                                            .update(createUserRecordData(
+                                                          location: createLocationStruct(
+                                                            name: place.name,
+                                                            address: place.address,
+                                                            city: place.city,
+                                                            state: place.state,
+                                                            country: place.country,
+                                                            zipCode: place.zipCode,
+                                                            latlng: place.latLng,
+                                                            clearUnsetFields: false,
+                                                            create: true,
+                                                          ),
+                                                        ));
+                                                      }
+                                                      if (_model.userType == UserType.Artist ||
+                                                          _model.userType == UserType.Both) {
+                                                        await ArtistRecord.createDoc(
+                                                                currentUserReference!)
+                                                            .set(createArtistRecordData());
+                                                      }
+                                                      if (_model.userType == UserType.Buyer ||
+                                                          _model.userType == UserType.Both) {
+                                                        await BuyerRecord.createDoc(
+                                                                currentUserReference!)
+                                                            .set(createBuyerRecordData());
+                                                      }
 
-                                                if ((_model.uploadedLocalFile_userPhoto !=
-                                                            null &&
-                                                        (_model
+                                                if (((_model
                                                                 .uploadedLocalFile_userPhoto
                                                                 .bytes
                                                                 ?.isNotEmpty ??
@@ -1669,7 +1699,7 @@ class _SignUpWidgetState extends State<SignUpWidget> {
                                                     try {
                                                       showUploadMessage(
                                                         context,
-                                                        'Uploading file...',
+                                                        'A carregar ficheiro...',
                                                         showLoading: true,
                                                       );
                                                       selectedUploadedFiles = _model
@@ -1720,11 +1750,11 @@ class _SignUpWidgetState extends State<SignUpWidget> {
                                                             downloadUrls.first;
                                                       });
                                                       showUploadMessage(
-                                                          context, 'Success!');
+                                                          context, 'Concluído!');
                                                     } else {
                                                       safeSetState(() {});
                                                       showUploadMessage(context,
-                                                          'Failed to upload data');
+                                                          'Não foi possível carregar o ficheiro.');
                                                       return;
                                                     }
                                                   }
