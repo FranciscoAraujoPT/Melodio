@@ -313,3 +313,13 @@ describe('account deletion', () => {
     assert.equal(r.status, 400);
   });
 });
+
+describe('text', () => {
+  it('stores emoji, arrows and accents (the database is UTF-8)', async () => {
+    const text = 'Fado à noite 🎸🎶 → já! — “ção” 日本';
+    let r = await call(env, ana, 'PUT', `/v1/docs/User/${ana.uid}`, { data: { description: text } });
+    assert.equal(r.status, 200, JSON.stringify(r.body));
+    r = await call(env, ana, 'GET', `/v1/docs/User/${ana.uid}`);
+    assert.equal(r.body.doc.data.description, text);
+  });
+});

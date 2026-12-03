@@ -6,8 +6,8 @@
  *   score = 0.30 relevance       what they like (searches, likes, watch time,
  *                                profiles opened, favourites, own instruments)
  *         + 0.20 collaborative   liked by people who like the same videos
- *         + 0.20 quality         like and full-watch rate (smoothed for new videos)
- *         + 0.15 freshness       halves every 3 days
+ *         + 0.25 quality         like and full-watch rate (smoothed for new videos)
+ *         + 0.10 freshness       halves every 3 days
  *         + 0.05 proximity       creator close to the viewer
  *         + 0.10 premium         paid promotion still active
  *         + 0.25 search match    share of the searched instruments/styles it has
@@ -124,7 +124,7 @@ export function buildProfile(viewer: Viewer, posts: Map<string, PostInfo>, now =
   };
   const recent = (at: Date) => halfLife(now.getTime() - at.getTime(), 14 * DAY);
 
-  for (const t of viewer.ownTags) add(tags, t, 1);
+  for (const t of viewer.ownTags) add(tags, t, 1.5);
   for (const c of viewer.favourites) add(creators, c, 3);
   for (const s of viewer.searches) for (const t of s.tags) add(tags, t, 1.5 * recent(s.at));
 
@@ -184,6 +184,9 @@ export function collaborative(
       const o = overlap.get(u);
       if (o) s += o / Math.sqrt(total.get(u)!);
     }
+    // Divided by the video's popularity (cosine-like): otherwise a video
+    // everyone likes would look "similar" to every taste.
+    s /= Math.sqrt(p.likes.length || 1);
     if (s > 0) {
       out.set(p.id, s);
       max = Math.max(max, s);
@@ -193,11 +196,14 @@ export function collaborative(
   return out;
 }
 
-/** Like and full-watch rate, smoothed so a new video isn't judged on 2 views. */
+/**
+ * Like and full-watch rate per viewer, smoothed towards an average video
+ * (0.5) so a new video isn't judged on 2 views, plus some social proof.
+ */
 export function quality(likes: number, stats: PostStats | undefined): number {
   const views = Math.max(stats?.views ?? 0, likes);
-  const rate = (likes + 0.5 * (stats?.completes ?? 0) + 0.75) / (views + 5);
-  return 0.7 * clamp(rate / 0.4) + 0.3 * clamp(Math.log1p(likes) / Math.log1p(50));
+  const rate = (likes + 0.5 * (stats?.completes ?? 0) + 2.5) / (views + 5);
+  return 0.6 * clamp(rate) + 0.4 * clamp(Math.log1p(likes) / Math.log1p(50));
 }
 
 export function rankFeed(
@@ -253,8 +259,8 @@ export function rankFeed(
     let score =
       0.3 * parts.relevance +
       0.2 * parts.collaborative +
-      0.2 * parts.quality +
-      0.15 * parts.freshness +
+      0.25 * parts.quality +
+      0.1 * parts.freshness +
       0.05 * parts.proximity +
       0.1 * parts.premium +
       0.25 * parts.searchMatch +

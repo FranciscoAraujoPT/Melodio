@@ -31,7 +31,10 @@ export async function startTestEnv(port = 5499, overrides: Partial<Config> = {})
   await pgServer.start();
   const admin = new pg.Client(`postgres://test:test@localhost:${port}/postgres`);
   await admin.connect();
-  await admin.query('CREATE DATABASE melodio_test');
+  // UTF-8 whatever the OS code page (Windows defaults to WIN1252).
+  await admin.query(
+    `CREATE DATABASE melodio_test ENCODING 'UTF8' LC_COLLATE 'C' LC_CTYPE 'C' TEMPLATE template0`,
+  );
   await admin.end();
 
   const config = loadConfig({

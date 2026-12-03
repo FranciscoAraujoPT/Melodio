@@ -15,7 +15,9 @@
     "typecheck": "tsc --noEmit",
     "test": "node --import tsx --test --test-concurrency=1 test/*.test.ts",
     "migrate:firebase": "tsx src/scripts/migrate-firebase.ts",
-    "sign-file-urls": "tsx src/scripts/sign-file-urls.ts"
+    "sign-file-urls": "tsx src/scripts/sign-file-urls.ts",
+    "seed:feed": "tsx src/scripts/seed-feed.ts",
+    "feed:explain": "tsx src/scripts/feed-explain.ts"
   },
   "dependencies": {
     "@fastify/cors": "11.4.3",

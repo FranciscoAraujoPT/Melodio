@@ -13,6 +13,9 @@ npm run dev              # terminal 2: API on http://localhost:8080 (applies mig
 ```
 
 With Docker Desktop you can use `docker compose up -d` instead of `npm run db`.
+The database is always UTF-8; a local one created before (WIN1252 on Windows, which can't
+store emoji) is converted the next time `npm run db` starts, keeping the old copy as
+`melodio_win1252`.
 
 ```powershell
 npm test        # end-to-end tests against a throwaway Postgres
@@ -142,6 +145,12 @@ favourites, their own instruments and styles), videos liked by people with the s
 like and full-watch rate, freshness, distance and active promotion, with a little randomness so
 new videos get seen, videos already seen pushed down, and no creator twice in a row.
 Searches and events are kept for 180 days in `feed_events` and deleted with the account.
+
+To try it locally, `npm run seed:feed` adds 11 artists, 21 generated videos (needs
+[ffmpeg](https://ffmpeg.org)), 20 listeners and test profiles that each show one part of
+the ranking (password `Teste-12345`, e.g. `fa.fado@melodio.test`, `gemeo@melodio.test`).
+`npm run feed:explain [-- email]` prints each profile's feed with the score of every part
+(`POST /v1/feed` with `explain: true`). Run the seed again to start over.
 
 ## Migrating the data from Firebase
 

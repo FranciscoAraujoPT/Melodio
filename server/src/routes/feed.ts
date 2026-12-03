@@ -1,10 +1,11 @@
 /**
  * Personalised video feed (ranking in src/feed/ranking.ts).
  *
- *   POST /v1/feed         {filters?, exclude?, limit?} -> {docs}
+ *   POST /v1/feed         {filters?, exclude?, limit?, explain?} -> {docs, ranking?}
  *     filters: {instruments?: ["Instruments/x"], styles?: ["MusicStyles/y"],
  *               location?: {lat, lng}, radiusKm?}
  *     exclude: ids of posts already shown in this session (paging)
+ *     explain: true adds each video's score and its parts (for checking)
  *   POST /v1/feed/events  {events: [{kind: "watch", post, watchMs, durationMs?}
  *                                  | {kind: "profile", post}]}
  *
@@ -58,7 +59,8 @@ function parseFeedBody(body: unknown) {
   const radiusKm = typeof f.radiusKm === 'number' && f.radiusKm > 0 ? f.radiusKm : null;
   const exclude = stringList(b.exclude, 'exclude', ID, 2000);
   const limit = typeof b.limit === 'number' ? Math.min(20, Math.max(1, Math.floor(b.limit))) : 5;
-  return { instruments, styles, location, radiusKm, exclude, limit };
+  const explain = b.explain === true;
+  return { instruments, styles, location, radiusKm, exclude, limit, explain };
 }
 
 type Row = Record<string, unknown>;
@@ -195,7 +197,17 @@ export function registerFeedRoutes(app: FastifyInstance, deps: { db: Db; store: 
       collections.Post,
       ranked.map((r) => byId.get(r.id)!),
     );
-    return { docs };
+    if (!p.explain) return { docs };
+    const round = (x: number) => Math.round(x * 1000) / 1000;
+    return {
+      docs,
+      ranking: ranked.map((r) => ({
+        id: r.id,
+        title: byId.get(r.id)!.title,
+        score: round(r.score),
+        parts: Object.fromEntries(Object.entries(r.parts).map(([k, v]) => [k, round(v)])),
+      })),
+    };
   });
 
   app.post('/v1/feed/events', async (req) => {
