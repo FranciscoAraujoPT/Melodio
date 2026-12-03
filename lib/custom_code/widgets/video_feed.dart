@@ -10,11 +10,15 @@ import 'package:flutter/material.dart' hide RepeatMode;
 
 import 'package:better_player_plus/better_player_plus.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
+import '/auth/api_auth/auth_util.dart';
+import '/backend/api/feed_api.dart';
 import '/flutter_flow/flutter_flow_video_player.dart';
 import '/pages/account/profile/profile_widget.dart';
 
 class VideoFeed extends StatefulWidget {
-  final Future<List<PostRecord>> Function(int offset, int limit) loadMoreVideos;
+  /// Next videos, given the ones already shown (the server leaves them out).
+  final Future<List<PostRecord>> Function(List<PostRecord> shown, int limit)
+      loadMoreVideos;
   final Widget Function()? emptyStateBuilder;
   final double? width;
   final double? height;
@@ -39,7 +43,14 @@ class _VideoFeedState extends State<VideoFeed> {
   final Map<int, bool> _loadingStates = {};
   final List<PostRecord> _posts = [];
   bool _isLoading = false;
-  int _loadedCount = 0;
+  bool _hasMore = true;
+
+  // Watch time of the video on screen, sent to rank the feed.
+  int _current = 0;
+  DateTime _shownAt = DateTime.now();
+
+  // Likes changed here, so the heart updates at once.
+  final Map<String, bool> _likedNow = {};
 
   // Caches
   final Map<String, UserRecord> _userCache = {};
@@ -54,20 +65,31 @@ class _VideoFeedState extends State<VideoFeed> {
 
   @override
   void dispose() {
+    // Leaving the feed isn't a skip: only report a real watch.
+    _recordWatch(_current, leaving: true);
+    FeedEvents.instance.flush();
     _controllers.forEach((_, c) => c.dispose());
     _pageController.dispose();
     super.dispose();
   }
 
   Future<void> _loadMore() async {
-    if (_isLoading) return;
+    if (_isLoading || !_hasMore) return;
     setState(() => _isLoading = true);
 
-    final newPosts =
-        await widget.loadMoreVideos(_loadedCount, widget.batchSize);
+    var newPosts = <PostRecord>[];
+    try {
+      newPosts = await widget.loadMoreVideos(
+          List.unmodifiable(_posts), widget.batchSize);
+    } catch (_) {
+      // Keep what is shown; the next swipe tries again.
+    }
+    if (!mounted) return;
+    final known = _posts.map((p) => p.reference.id).toSet();
+    newPosts = newPosts.where((p) => !known.contains(p.reference.id)).toList();
     setState(() {
       _posts.addAll(newPosts);
-      _loadedCount += newPosts.length;
+      if (newPosts.length < widget.batchSize) _hasMore = false;
       _isLoading = false;
     });
 
@@ -146,6 +168,42 @@ class _VideoFeedState extends State<VideoFeed> {
     }
   }
 
+  /// Reports how long the video at [index] was on screen.
+  void _recordWatch(int index, {bool leaving = false}) {
+    if (index < 0 || index >= _posts.length) return;
+    final watched = DateTime.now().difference(_shownAt);
+    if (leaving && watched < const Duration(seconds: 2)) return;
+    final length =
+        _controllers[index]?.videoPlayerController?.value.duration;
+    FeedEvents.instance.watch(_posts[index].reference.id, watched, length);
+  }
+
+  bool _isLiked(PostRecord post) =>
+      _likedNow[post.reference.id] ??
+      post.likes.contains(currentUserReference);
+
+  int _likeCount(PostRecord post) {
+    final stored = post.likes.contains(currentUserReference);
+    final now = _isLiked(post);
+    return post.likes.length + (now == stored ? 0 : (now ? 1 : -1));
+  }
+
+  Future<void> _toggleLike(PostRecord post) async {
+    final me = currentUserReference;
+    if (me == null) return;
+    final like = !_isLiked(post);
+    setState(() => _likedNow[post.reference.id] = like);
+    try {
+      await post.reference.update({
+        'likes': like
+            ? FieldValue.arrayUnion([me])
+            : FieldValue.arrayRemove([me]),
+      });
+    } catch (_) {
+      if (mounted) setState(() => _likedNow.remove(post.reference.id));
+    }
+  }
+
   Future<UserRecord?> _getUser(PostRecord post) async {
     final userRef = post.user;
     if (userRef == null) return null;
@@ -201,6 +259,9 @@ class _VideoFeedState extends State<VideoFeed> {
 
   @override
   Widget build(BuildContext context) {
+    if (_posts.isEmpty && (_isLoading || _hasMore)) {
+      return const Center(child: CircularProgressIndicator());
+    }
     if (_posts.isEmpty) {
       return widget.emptyStateBuilder?.call() ??
           Center(
@@ -229,6 +290,9 @@ class _VideoFeedState extends State<VideoFeed> {
         scrollDirection: Axis.vertical,
         itemCount: _posts.length + 1,
         onPageChanged: (index) {
+          _recordWatch(_current);
+          _current = index;
+          _shownAt = DateTime.now();
           if (index < _posts.length - 1) {
             _initController(index + 1, _posts[index + 1]);
           }
@@ -368,6 +432,41 @@ class _VideoFeedState extends State<VideoFeed> {
                 ),
               ),
 
+              // Right side: like button with count.
+              Positioned(
+                right: screenWidth * 0.08,
+                bottom: screenHeight * 0.14,
+                child: Column(
+                  children: [
+                    IconButton(
+                      tooltip: _isLiked(post) ? 'Retirar gosto' : 'Gosto',
+                      iconSize: 40,
+                      onPressed: () => _toggleLike(post),
+                      icon: Icon(
+                        _isLiked(post)
+                            ? Icons.favorite_rounded
+                            : Icons.favorite_border_rounded,
+                        color: _isLiked(post)
+                            ? FlutterFlowTheme.of(context).tertiary
+                            : Colors.white,
+                        shadows: const [
+                          Shadow(blurRadius: 6, color: Colors.black54)
+                        ],
+                      ),
+                    ),
+                    Text(
+                      '${_likeCount(post)}',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        shadows: [Shadow(blurRadius: 4, color: Colors.black87)],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
               // Top-right button
               Positioned(
                 top: screenHeight * 0.04,
@@ -384,6 +483,7 @@ class _VideoFeedState extends State<VideoFeed> {
                         ),
                         onPressed: () {
                           if (post.user != null) {
+                            FeedEvents.instance.profile(post.reference.id);
                             Navigator.push(
                               context,
                               MaterialPageRoute(

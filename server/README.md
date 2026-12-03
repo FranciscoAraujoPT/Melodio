@@ -128,6 +128,21 @@ marks the post premium or the proposal paid; the app never writes those fields.
 (build the app with `--dart-define=STRIPE_LIVE=true` to match).
 Point the Stripe webhook at `{PUBLIC_URL}/v1/stripe/webhook` for `payment_intent.succeeded`.
 
+### Video feed
+
+| Method | Path | Body |
+| --- | --- | --- |
+| POST | `/v1/feed` | `{filters?, exclude?, limit?}` → `{docs}` (signed in) |
+| POST | `/v1/feed/events` | `{events: [{kind: "watch", post, watchMs, durationMs?} \| {kind: "profile", post}]}` |
+
+`filters`: `{instruments?: ["Instruments/x"], styles?: ["MusicStyles/y"], location?: {lat, lng}, radiusKm?}`;
+`exclude`: ids already shown (next page). Each request ranks the videos for the person asking
+(`src/feed/ranking.ts`): their interests (searches, likes, watch time, skips, profiles opened,
+favourites, their own instruments and styles), videos liked by people with the same taste,
+like and full-watch rate, freshness, distance and active promotion, with a little randomness so
+new videos get seen, videos already seen pushed down, and no creator twice in a row.
+Searches and events are kept for 180 days in `feed_events` and deleted with the account.
+
 ## Migrating the data from Firebase
 
 `npm run migrate:firebase` copies the Firebase project into this server: Auth users,

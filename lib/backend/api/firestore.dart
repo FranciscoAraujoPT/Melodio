@@ -276,6 +276,13 @@ class DocumentSnapshot<T extends Object?> {
   dynamic operator [](Object field) => get(field);
 }
 
+/// A snapshot of a document returned by a custom API route (e.g. /v1/feed).
+DocumentSnapshot<Map<String, dynamic>> documentSnapshotFromApi(Map<String, dynamic> doc) =>
+    DocumentSnapshot<Map<String, dynamic>>._(
+      DocumentReference<Map<String, dynamic>>._(doc['path'] as String),
+      doc,
+    );
+
 class QueryDocumentSnapshot<T extends Object?> extends DocumentSnapshot<T> {
   QueryDocumentSnapshot._(super.reference, super.doc, super.position) : super._();
 

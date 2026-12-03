@@ -11,6 +11,7 @@ import type { PasswordVerifiers } from './auth/passwords.ts';
 import { verifyFirebaseScrypt } from './auth/firebase-scrypt.ts';
 import { registerAuthRoutes } from './routes/auth.ts';
 import { registerDocRoutes } from './routes/docs.ts';
+import { registerFeedRoutes } from './routes/feed.ts';
 import { registerFileRoutes } from './routes/files.ts';
 import { registerRealtimeRoutes } from './routes/realtime.ts';
 import { registerStripeRoutes } from './routes/stripe.ts';
@@ -102,6 +103,7 @@ export async function buildApp({
   await registerFileRoutes(app, { db, config });
   await registerRealtimeRoutes(app, { store, config });
   registerStripeRoutes(app, { config, db, store });
+  registerFeedRoutes(app, { db, store });
 
   return { app, store };
 }
